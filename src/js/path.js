@@ -24,7 +24,10 @@ function renderLearn(){
     <button class="hero-ciro" id="ciro" aria-label="Циро, нажми — поздоровается">${mascot('happy','m-idle')}</button>
     <ol class="steps3"><li><b class="arm">Ա</b>буквы</li><li><b class="arm">տուն</b>слова</li><li><b class="arm">Բարև</b>фразы</li></ol>
     <div class="w-goal"><span>Сколько заниматься в день?</span><div class="w-goals" role="group" aria-label="Цель дня">${[[10,'1 урок'],[20,'2 урока'],[30,'3 урока']].map(([v,t])=>`<button data-wg="${v}" aria-pressed="${S.goal===v}">${t}</button>`).join('')}</div></div>
-    <button class="btn cta" id="cta">${esc(ctaLabel)}</button><button class="w-place" id="place">Уже знаю часть букв — проверить уровень</button></section>`
+    <div class="w-start"><span>Вы уже знаете армянские буквы?</span>
+     <button class="btn cta" id="cta">Нет, начать с нуля</button>
+     <button class="btn w-test" id="place">Знаю часть — пройти тест</button>
+     <small>Тест займёт пару минут и откроет уроки, которые вы уже знаете.</small></div></section>`
    :`<section class="hero tod-${g.tod}">
     <div class="hero-tx"><div class="hy"><span class="hy-top"><b>${g.hy}!</b>${spk(g.hy,'sm')}</span><span class="tr">${g.tr}</span></div><p>${stt.t}</p></div>
     <button class="hero-ciro" id="ciro" aria-label="Циро, нажми — поздоровается">${mascot(stt.mood,'m-idle')}</button>

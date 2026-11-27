@@ -344,8 +344,6 @@ button.ach:active{transform:translateY(2px)}
 .sh-card img{display:block;width:100%;height:100%;object-fit:contain;-webkit-touch-callout:default;user-select:auto}
 .sh-wait{color:var(--muted);font-weight:600;padding:20px;text-align:center}
 /* Тест на уровень */
-.w-place{grid-area:p;justify-self:center;background:none;border:0;font:inherit;font-size:14px;font-weight:700;color:#FFE3B0;text-decoration:underline;text-underline-offset:3px;padding:6px 8px;cursor:pointer}
-.hero.welcome{grid-template-areas:"t c" "s s" "w w" "a a" "p p"}
 .pl-steps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%}
 .pl-steps span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:12px;background:var(--sunk);color:var(--muted)}
 .pl-steps b{font-size:18px}.pl-steps small{font-size:10.5px;line-height:1.2;text-align:center}
@@ -500,3 +498,11 @@ button.ach:active{transform:translateY(2px)}
 @media (max-width:340px){.pf-btn{flex-direction:column;align-items:flex-start;gap:6px;padding:10px 12px}}
 
 .news-list{margin:4px 0 8px;padding-left:18px}.news-list li{margin:3px 0;line-height:1.35}
+
+/* Новичок: выбор — с нуля или тест на уровень */
+.hero.welcome{grid-template-areas:"t c" "s s" "w w" "a a"}
+.w-start{grid-area:a;display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:center}
+.w-start>span{font-weight:800;font-size:16px}
+.w-start .btn{width:100%;margin:0}
+.w-start .w-test{background:rgb(255 255 255/.16);color:#fff;box-shadow:inset 0 0 0 2px rgb(255 255 255/.55)}
+.w-start small{font-size:13px;opacity:.85;line-height:1.35}

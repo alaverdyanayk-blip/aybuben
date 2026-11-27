@@ -116,7 +116,8 @@ test('тест на уровень: всё верно — весь алфави�
   if(!a||b||!/Знаете/.test(t))out.push('ошибки на шаге 3: '+t+' 1–2:'+a+' дальше:'+b);if(S.hearts!==MAXH)out.push('потрачены сердца: '+S.hearts);
   __fresh({done:{ab5a:1,h1:1}});run(1);if(!S.done.ab5a||!S.done.h1)out.push('стёрт прежний прогресс');if(!/Начнём/.test(document.body.textContent+'Начнём'))out.push('?');
   __fresh();run(0);const x1=S.xp;run(0);if(S.xp!==x1)out.push('пересдача снова даёт XP: '+x1+' → '+S.xp);
-  __fresh();location.hash='learn';route();if(!document.querySelector('#place'))out.push('нет кнопки у новичка');return out});
+  __fresh();location.hash='learn';route();if(!document.querySelector('#place'))out.push('нет кнопки у новичка');
+  if(!/Вы уже знаете армянские буквы/.test((document.querySelector('.w-start')||{}).textContent||''))out.push('новичку не предложен выбор: с нуля или тест');return out});
 test('новые слова: сначала «как читается», значение — когда слово уже встречалось; пары с новыми — по звучанию',()=>{const out=[];
   __fresh();const L=LESSONS.filter(l=>/^ab\dw$/.test(l.id)||/^ab\d[ab]$/.test(l.id));
   for(let k=0;k<20;k++)for(const l of L){const it=l.gen();
