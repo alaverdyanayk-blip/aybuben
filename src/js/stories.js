@@ -49,7 +49,7 @@ function storyList(){const kind=ST_KIND,list=STORIES.filter(s=>(s.kind||'person'
   document.querySelectorAll('.st-card').forEach(b=>b.onclick=()=>{location.hash='stories/'+b.dataset.st})}
 /* Шаг 1: рассказ по-русски — обложка, абзацы, лента дат */
 function stAbout(ST){const hy=ST_LANG==='hy';
-  return `<section class="st-cover"><span class="st-cov-art">${stArt(ST,'happy','m-idle')}</span><div><span class="k">${ST.kind==='event'?'Событие':'Личность'} · ${esc(ST.years)}</span><h2>${esc(ST.t)}</h2><span class="arm hy">${esc(ST.hy)}</span><p>${esc(ST.d)}</p></div></section>
+  return `<section class="st-cover${ST.img?' light':''}"><span class="st-cov-art">${stArt(ST,'happy','m-idle')}</span><div><span class="k">${ST.kind==='event'?'Событие':'Личность'} · ${esc(ST.years)}</span><h2>${esc(ST.t)}</h2><span class="arm hy">${esc(ST.hy)}</span><p>${esc(ST.d)}</p></div></section>
    <div class="st-lang" role="group" aria-label="Язык рассказа"><button data-l="ru" aria-pressed="${!hy}">По-русски</button><button data-l="hy" aria-pressed="${hy}"><span class="arm">Հայերեն</span></button></div>
    ${hy?stAboutHy(ST):`<section class="box st-about">${(ST.about||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</section>
    ${ST.time?`<section class="box"><h3>Главные даты</h3><ol class="st-time">${ST.time.map(([y,t])=>`<li><b>${esc(y)}</b><span>${esc(t)}</span></li>`).join('')}</ol></section>`:''}`}
