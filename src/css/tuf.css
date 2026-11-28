@@ -508,4 +508,4 @@ button.ach:active{transform:translateY(2px)}
 .w-start small{font-size:13px;opacity:.85;line-height:1.35}
 
 /* Картинка истории-события (герб и т. п.) */
-.st-img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;background:#000}
+.st-img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;background:#6B1526}
