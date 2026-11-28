@@ -33,8 +33,7 @@ const REFC=[
 ];
 const HATS=new Set(['cap','crown','taxi','pilot','chef','bellhop','tourist','doctor','police','uncle']);
 
-/* HISTC — за истории о людях и событиях (раздел «Истории», data/stories.js): st — id истории */
+/* HISTC — за истории о людях (у событий костюмов нет, у них картинка img) (раздел «Истории», data/stories.js): st — id истории */
 const HISTC=[
- {id:'nzhdeh',t:'Гарегин Нжде',st:'nzhdeh',d:'Папаха, усы и патронташи фидаи'},
- {id:'republic',t:'Первая Республика',st:'republic-1918',d:'Флажок-триколор и лента цветов флага'}
+ {id:'nzhdeh',t:'Гарегин Нжде',st:'nzhdeh',d:'Папаха, усы и патронташи фидаи'}
 ];

@@ -11,6 +11,8 @@ const ST_STEPS=[['about','Рассказ'],['words','Слова'],['read','Чи�
 let STC={id:null,i:0,all:false,step:'about'},ST_KIND='person',ST_LANG='ru',ST_HYALL=false;
 const stNote=t=>{let e=$('#st-msg');if(!e){e=document.createElement('p');e.id='st-msg';e.className='note st-msg';e.setAttribute('role','status');$('.st-steps').after(e)}e.textContent=t};
 const stCos=st=>HISTC.find(x=>x.st===st.id)||{};
+/* Картинка истории: у событий — своя (img), у людей — Циро в костюме героя */
+const stArt=(s,mood,cls)=>s.img?`<img class="st-img" src="${s.img}" alt="${esc(s.alt||s.t)}" loading="lazy" decoding="async">`:mascot(mood,cls||'',stCos(s).id);
 function renderStories(sub){const ST=STORIES.find(x=>x.id===sub);
   if(!storiesOpen())return storyTeaser();
   if(!ST)return storyList();
@@ -38,16 +40,16 @@ function storyTeaser(){const kn=LETTERS.filter(letterLearned).length,N=LETTERS.l
   $('#st-go').onclick=()=>{location.hash='learn'}}
 function storyList(){const kind=ST_KIND,list=STORIES.filter(s=>(s.kind||'person')===kind);
   $('#view').innerHTML=`<div class="stx">
-    <div class="st-intro">${ciroSay('happy',`<p><b>Истории.</b> Люди и события армянской истории. Сначала коротко по-русски, потом читаем по-армянски — нажмите на предложение, и появится перевод.</p><p>Дочитайте историю и ответьте на вопросы — Циро получит костюм героя.</p>`)}</div>
+    <div class="st-intro">${ciroSay('happy',`<p><b>Истории.</b> Люди и события армянской истории. Сначала коротко по-русски, потом читаем по-армянски — нажмите на предложение, и появится перевод.</p><p>Дочитайте историю и ответьте на вопросы — за истории о людях Циро получит костюм героя.</p>`)}</div>
     <div class="seg st-kinds" role="group" aria-label="Что читать">${ST_KINDS.map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===kind}">${t}</button>`).join('')}</div>
-    ${list.length?`<div class="st-grid">${list.map(s=>{const n=s.cards.length,r=Math.min(stRead(s.id),n);return `<button class="st-card" data-st="${s.id}"><span class="st-art">${mascot(stDone(s.id)?'cheer':'happy','',stCos(s).id)}</span><span class="st-tx"><b>${esc(s.t)}</b><span class="arm hy">${esc(s.hy)}</span><span class="d">${esc(s.years)} · ${esc(s.d)}</span><span class="st-pr"><i style="width:${Math.round(r/n*100)}%"></i></span><em>${stDone(s.id)?'Прочитано, костюм получен':r?`Прочитано ${r} из ${n}`:'Новая история'}</em></span></button>`}).join('')}</div>`:''}
+    ${list.length?`<div class="st-grid">${list.map(s=>{const n=s.cards.length,r=Math.min(stRead(s.id),n);return `<button class="st-card" data-st="${s.id}"><span class="st-art">${stArt(s,stDone(s.id)?'cheer':'happy')}</span><span class="st-tx"><b>${esc(s.t)}</b><span class="arm hy">${esc(s.hy)}</span><span class="d">${esc(s.years)} · ${esc(s.d)}</span><span class="st-pr"><i style="width:${Math.round(r/n*100)}%"></i></span><em>${stDone(s.id)?'Прочитано, костюм получен':r?`Прочитано ${r} из ${n}`:'Новая история'}</em></span></button>`}).join('')}</div>`:''}
     ${(ST_SOON[kind]||[]).length?`<div class="box st-soon"><h3>Скоро</h3><div class="st-soon-l">${ST_SOON[kind].map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>`:list.length?`<p class="note" style="text-align:center">Скоро — новые истории.</p>`:''}
   </div>`;
   document.querySelectorAll('.st-kinds button').forEach(b=>b.onclick=()=>{ST_KIND=b.dataset.k;storyList()});
   document.querySelectorAll('.st-card').forEach(b=>b.onclick=()=>{location.hash='stories/'+b.dataset.st})}
 /* Шаг 1: рассказ по-русски — обложка, абзацы, лента дат */
 function stAbout(ST){const hy=ST_LANG==='hy';
-  return `<section class="st-cover"><span class="st-cov-art">${mascot('happy','m-idle',stCos(ST).id)}</span><div><span class="k">${ST.kind==='event'?'Событие':'Личность'} · ${esc(ST.years)}</span><h2>${esc(ST.t)}</h2><span class="arm hy">${esc(ST.hy)}</span><p>${esc(ST.d)}</p></div></section>
+  return `<section class="st-cover"><span class="st-cov-art">${stArt(ST,'happy','m-idle')}</span><div><span class="k">${ST.kind==='event'?'Событие':'Личность'} · ${esc(ST.years)}</span><h2>${esc(ST.t)}</h2><span class="arm hy">${esc(ST.hy)}</span><p>${esc(ST.d)}</p></div></section>
    <div class="st-lang" role="group" aria-label="Язык рассказа"><button data-l="ru" aria-pressed="${!hy}">По-русски</button><button data-l="hy" aria-pressed="${hy}"><span class="arm">Հայերեն</span></button></div>
    ${hy?stAboutHy(ST):`<section class="box st-about">${(ST.about||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</section>
    ${ST.time?`<section class="box"><h3>Главные даты</h3><ol class="st-time">${ST.time.map(([y,t])=>`<li><b>${esc(y)}</b><span>${esc(t)}</span></li>`).join('')}</ol></section>`:''}`}
