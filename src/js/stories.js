@@ -53,7 +53,25 @@ function stAbout(ST){const hy=ST_LANG==='hy';
    <div class="st-lang" role="group" aria-label="Язык рассказа"><button data-l="ru" aria-pressed="${!hy}">По-русски</button><button data-l="hy" aria-pressed="${hy}"><span class="arm">Հայերեն</span></button></div>
    ${hy?stAboutHy(ST):`<section class="box st-about">${(ST.about||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</section>
    ${ST.time?`<section class="box"><h3>Главные даты</h3><ol class="st-time">${ST.time.map(([y,t])=>`<li><b>${esc(y)}</b><span>${esc(t)}</span></li>`).join('')}</ol></section>`:''}`}
+   ${!hy&&typeof STMAPS!=='undefined'&&STMAPS[ST.id]?stMap(STMAPS[ST.id]):''}
    <button class="btn st-next1" id="st-to" data-s="words">Дальше: слова истории</button>`}
+/* Интерактивная карта к истории: слои-периоды (кнопки) и города (нажатие — подпись). Данные: data/maps.js */
+let ST_MAPL=0,ST_MAPP=null;
+function stMap(m){const L=m.layers[ST_MAPL]||m.layers[0],P=ST_MAPP&&m.points.find(p=>p.id===ST_MAPP);
+  const lbl=p=>`<text class="sm-l" x="${p.a==='l'?p.xy[0]-5:p.xy[0]+5}" y="${p.xy[1]+(p.dy||0)}" text-anchor="${p.a==='l'?'end':'start'}">${esc(p.t)}</text>`;
+  return `<section class="box st-map"><h3>Карта</h3>
+   <div class="st-lang sm-tabs" role="group" aria-label="Период">${m.layers.map((l,i)=>`<button data-ml="${i}" aria-pressed="${l===L}">${esc(l.t)}</button>`).join('')}</div>
+   <svg class="sm-svg" viewBox="0 0 ${m.w} ${m.h}" role="img" aria-label="Карта: ${esc(L.t)}. ${esc(L.d)}">
+    <defs><pattern id="sm-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" class="sm-hl"/></pattern></defs>
+    <rect class="sm-sea" width="${m.w}" height="${m.h}"/>
+    ${Object.values(m.base).map(d=>`<path class="sm-land" d="${d}"/>`).join('')}
+    ${L.area?`<path class="sm-area" d="${L.area}"/>`:''}${L.hatch?`<path class="sm-hatch" d="${L.hatch}"/>`:''}${L.line?`<path class="sm-line" d="${L.line}"/>`:''}${L.dash?`<path class="sm-dash" d="${L.dash}"/>`:''}
+    ${(L.cities||[]).map(c=>`<circle class="sm-c" cx="${c.xy[0]}" cy="${c.xy[1]}" r="2"/><text class="sm-cl" x="${c.xy[0]+4}" y="${c.xy[1]+3}">${esc(c.t)}</text>`).join('')}
+    <text class="sm-seal" x="${m.seaXY[0]}" y="${m.seaXY[1]}">${esc(m.sea)}</text>
+    ${m.points.map(p=>`<g class="sm-p${p.id===ST_MAPP?' on':''}" data-mp="${p.id}" role="button" tabindex="0" aria-label="${esc(p.t)}${p.now?' ('+esc(p.now)+')':''}: ${esc(p.d)}"><circle cx="${p.xy[0]}" cy="${p.xy[1]}" r="9" class="sm-hit"/><circle cx="${p.xy[0]}" cy="${p.xy[1]}" r="3.2" class="sm-dot"/>${lbl(p)}</g>`).join('')}
+   </svg>
+   <p class="sm-cap" aria-live="polite">${P?`<b>${esc(P.t)}</b>${P.now?` <span>(${esc(P.now)})</span>`:''} — ${esc(P.d)}`:esc(L.d)}</p>
+   <p class="note sm-note">${esc(m.note)} Нажмите на город — появится подпись.</p></section>`}
 /* Рассказ целиком по-армянски: тот же текст, что в карточках, сплошным чтением; перевод — по нажатию на предложение */
 function stAboutHy(ST){return `<section class="box st-hytext">
    <p class="note" style="margin:0">Нажмите на предложение — появится перевод.</p>
@@ -63,7 +81,10 @@ function wireAbout(ST){
   document.querySelectorAll('.st-lang button').forEach(b=>b.onclick=()=>{if(ST_LANG===b.dataset.l)return;ST_LANG=b.dataset.l;renderStories(ST.id)});
   document.querySelectorAll('.st-hs').forEach(b=>{const t=()=>{const o=!b.classList.contains('open');b.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};
     b.onclick=t;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
-  const a=$('#st-hyall');if(a)a.onclick=()=>{ST_HYALL=!ST_HYALL;renderStories(ST.id)}}
+  const a=$('#st-hyall');if(a)a.onclick=()=>{ST_HYALL=!ST_HYALL;renderStories(ST.id)}
+  document.querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>{ST_MAPL=+b.dataset.ml;ST_MAPP=null;const y=scrollY;renderStories(ST.id);scrollTo(0,y)});
+  document.querySelectorAll('[data-mp]').forEach(g=>{const f=()=>{ST_MAPP=ST_MAPP===g.dataset.mp?null:g.dataset.mp;const y=scrollY;renderStories(ST.id);scrollTo(0,y)};
+    g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}})}
 /* Шаг 2: главные слова — чтобы потом легче читалось */
 function stWords(ST){return `<section class="box"><h3>Слова этой истории</h3><p class="note" style="margin:0">Они встретятся в карточках. Прочитайте каждое вслух.</p>
    <div class="st-words">${(ST.words||[]).map(w=>`<div class="st-w"><span class="arm">${esc(w[0])}</span>${spk2(w[0])}<span class="r">«${esc(w[1])}»</span><span class="m">${esc(w[2])}</span></div>`).join('')}</div></section>

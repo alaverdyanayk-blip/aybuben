@@ -137,6 +137,11 @@ test('истории: закрыты до конца алфавита; карт�
   e(!/Источники/.test($('#view').textContent),'источники видны');
   document.querySelector('.st-lang [data-l="hy"]').click();{const hs=document.querySelectorAll('.st-hs');e(hs.length===STORIES[0].cards.reduce((k,c)=>k+c.s.length,0),'рассказ по-армянски: '+hs.length);hs[0].click();e(hs[0].classList.contains('open')||document.querySelector('.st-hs.open'),'перевод в армянском рассказе');}
   {const ev=STORIES.find(x=>x.kind==='event');e(ev,'нет ни одной истории-события');location.hash='stories';ST_KIND='event';route();e(document.querySelector(`.st-card[data-st="${ev.id}"]`),'событие не видно во вкладке «События»');e(!/Первая Республика · 1918/.test($('#view').textContent),'республика всё ещё в «скоро»');location.hash='stories/'+STORIES[0].id;STC={id:null};route()}
+  /* карты к историям: слои переключаются, подпись города по нажатию */
+  {const LG=ST_LANG;ST_LANG='ru';for(const id of Object.keys(STMAPS)){e(STORIES.some(x=>x.id===id),'карта без истории: '+id);location.hash='stories/'+id;STC={id:null};ST_MAPL=0;ST_MAPP=null;route();const m=STMAPS[id];e(document.querySelector('.st-map .sm-land'),id+': нет карты');
+    m.layers.forEach((L,k)=>{document.querySelectorAll('[data-ml]')[k].click();e($('.sm-cap').textContent===L.d,id+': слой «'+L.t+'»')});
+    m.points.forEach(P=>{document.querySelector(`[data-mp="${P.id}"]`).dispatchEvent(new MouseEvent('click',{bubbles:true}));e($('.sm-cap').textContent.includes(P.d),id+': подпись «'+P.t+'»')});ST_MAPL=0;ST_MAPP=null}ST_LANG=LG}
+  location.hash='stories/'+STORIES[0].id;STC={id:null};route();
   document.querySelector('.st-lang [data-l="ru"]').click();e(/Главные даты/.test($('#view').textContent),'не вернулся русский рассказ');
   document.querySelector('.st-steps [data-s="quiz"]').click();e(!LS&&/дочитаете/.test($('#view').textContent),'вопросы открылись до чтения');
   $('#st-to').click();e(document.querySelectorAll('.st-w').length===STORIES[0].words.length,'нет слов');$('#st-to').click();
@@ -231,6 +236,7 @@ const LAYOUT=async(b,w)=>{const p=await b.newPage({viewport:{width:w,height:760}
     openGame('odd');gameOver(3,3,'Верно 3 из 10');fits('#gfoot .btn','итог игры');closeGame();
     location.hash='profile';route();fits('.pf-btn','кнопки профиля');
     S.unlockAll=true;location.hash='stories/nzhdeh';STC={id:null};ST_LANG='hy';route();if(document.documentElement.scrollWidth>innerWidth+1)out.push('история по-армянски: горизонтальная прокрутка');ST_LANG='ru';
+    for(const id of Object.keys(STMAPS)){location.hash='stories/'+id;STC={id:null};route();if(document.documentElement.scrollWidth>innerWidth+1)out.push('карта '+id+': горизонтальная прокрутка')}
     return out})};
 
 /* ---------- запуск ---------- */

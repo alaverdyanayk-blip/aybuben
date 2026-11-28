@@ -521,3 +521,21 @@ button.ach:active{transform:translateY(2px)}
 .st-cover.light::before{opacity:.35;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg fill='none' stroke='%23E6D3C9' stroke-width='2'%3E%3Cpath d='M17 3 31 17 17 31 3 17Z'/%3E%3Cpath d='M17 11 23 17 17 23 11 17Z'/%3E%3C/g%3E%3C/svg%3E")}
 .st-cover.light .k{color:#9C1F35}.st-cover.light .hy{color:#7A2A3A}.st-cover.light p{color:#5C474B}
 .st-cover.light .st-cov-art{background:#F1E4DE;box-shadow:0 0 0 1px #E2CFC5}
+
+/* Карта в истории */
+.st-map .sm-tabs{margin:2px 0 10px}
+.sm-svg{display:block;width:100%;height:auto;border-radius:14px;overflow:hidden;touch-action:manipulation}
+.sm-sea{fill:#CFE0EA}.sm-land{fill:#F6EFEA;stroke:#BCA79E;stroke-width:.6}
+.sm-area{fill:#9C1F35;fill-opacity:.32;stroke:#9C1F35;stroke-width:.8;stroke-opacity:.6}
+.sm-hatch{fill:url(#sm-h);stroke:#9C1F35;stroke-width:.6}.sm-hl{stroke:#9C1F35;stroke-width:1.4}
+.sm-line{fill:none;stroke:#9C1F35;stroke-width:2;stroke-linecap:round}
+.sm-dash{fill:none;stroke:#1D4E89;stroke-width:2;stroke-dasharray:5 3;stroke-linecap:round}
+.sm-c{fill:#1D4E89}.sm-cl{font:600 8px var(--f-body);fill:#1D4E89}
+.sm-seal{font:italic 600 9px var(--f-body);fill:#5E7F94}
+.sm-p{cursor:pointer;outline:none}.sm-hit{fill:transparent}
+.sm-dot{fill:#2B1B1E;stroke:#fff;stroke-width:1.2}
+.sm-l{font:700 8.5px var(--f-body);fill:#2B1B1E;paint-order:stroke;stroke:#F6EFEA;stroke-width:2.6px;stroke-linejoin:round}
+.sm-p.on .sm-dot,.sm-p:focus-visible .sm-dot{fill:#F0A23B;stroke:#2B1B1E;r:4.2}
+.sm-p:focus-visible .sm-hit{stroke:#F0A23B;stroke-width:1.5}
+.sm-cap{margin:10px 0 0;font-size:15px;line-height:1.45;min-height:2.9em}.sm-cap span{color:var(--muted)}
+.sm-note{margin:6px 0 0;font-size:13px}

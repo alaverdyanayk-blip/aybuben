@@ -23,7 +23,7 @@ JS = [
     'js/utils',
     # контент
     'data/outfits', 'data/ciro-lines', 'data/letters', 'data/words', 'data/themes', 'data/rules',
-    'data/phrases', 'data/achievements', 'data/audio-keys','data/strokes','data/stories',
+    'data/phrases', 'data/achievements', 'data/audio-keys','data/strokes','data/stories','data/maps',
     # логика
     'js/icons', 'js/ciro', 'js/alphabet','js/trace', 'js/exercises',
     'data/course',  # курс собирается из генераторов упражнений, поэтому идёт после них
