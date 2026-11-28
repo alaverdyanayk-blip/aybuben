@@ -136,6 +136,7 @@ test('истории: закрыты до конца алфавита; карт�
   location.hash='stories/nzhdeh';STC={id:null};route();e(/Главные даты/.test($('#view').textContent)&&document.querySelector('.st-cover'),'нет рассказа');
   e(!/Источники/.test($('#view').textContent),'источники видны');
   document.querySelector('.st-lang [data-l="hy"]').click();{const hs=document.querySelectorAll('.st-hs');e(hs.length===STORIES[0].cards.reduce((k,c)=>k+c.s.length,0),'рассказ по-армянски: '+hs.length);hs[0].click();e(hs[0].classList.contains('open')||document.querySelector('.st-hs.open'),'перевод в армянском рассказе');}
+  {const ev=STORIES.find(x=>x.kind==='event');e(ev,'нет ни одной истории-события');location.hash='stories';ST_KIND='event';route();e(document.querySelector(`.st-card[data-st="${ev.id}"]`),'событие не видно во вкладке «События»');e(!/Первая Республика · 1918/.test($('#view').textContent),'республика всё ещё в «скоро»');location.hash='stories/'+STORIES[0].id;STC={id:null};route()}
   document.querySelector('.st-lang [data-l="ru"]').click();e(/Главные даты/.test($('#view').textContent),'не вернулся русский рассказ');
   document.querySelector('.st-steps [data-s="quiz"]').click();e(!LS&&/дочитаете/.test($('#view').textContent),'вопросы открылись до чтения');
   $('#st-to').click();e(document.querySelectorAll('.st-w').length===STORIES[0].words.length,'нет слов');$('#st-to').click();

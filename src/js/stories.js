@@ -6,7 +6,7 @@ const storiesOpen=()=>S.unlockAll||LETTERS.every(letterLearned);
 const stRead=id=>Math.max(0,S.stR[id]|0);
 const stDone=id=>!!S.stQ[id];
 const ST_KINDS=[['person','Люди'],['event','События']];
-const ST_SOON={person:['Месроп Маштоц','Комитас','Андраник Озанян'],event:['Создание алфавита · 405','Аварайрская битва · 451','Сардарапатская битва · 1918','Первая Республика · 1918']};
+const ST_SOON={person:['Месроп Маштоц','Комитас','Андраник Озанян'],event:['Создание алфавита · 405','Аварайрская битва · 451','Сардарапатская битва · 1918']};
 const ST_STEPS=[['about','Рассказ'],['words','Слова'],['read','Читаем'],['quiz','Вопросы']];
 let STC={id:null,i:0,all:false,step:'about'},ST_KIND='person',ST_LANG='ru',ST_HYALL=false;
 const stNote=t=>{let e=$('#st-msg');if(!e){e=document.createElement('p');e.id='st-msg';e.className='note st-msg';e.setAttribute('role','status');$('.st-steps').after(e)}e.textContent=t};
