@@ -16,7 +16,7 @@ const stArt=(s,mood,cls)=>s.img?`<img class="st-img" src="${s.img}" alt="${esc(s
 function renderStories(sub){const ST=STORIES.find(x=>x.id===sub);
   if(!storiesOpen())return storyTeaser();
   if(!ST)return storyList();
-  if(STC.id!==ST.id)STC={id:ST.id,i:Math.min(stRead(ST.id),ST.cards.length-1),all:false,step:stRead(ST.id)?'read':'about'};
+  if(STC.id!==ST.id){STC={id:ST.id,i:Math.min(stRead(ST.id),ST.cards.length-1),all:false,step:stRead(ST.id)?'read':'about'};ST_MAPL=0;ST_MAPP=null}
   const n=ST.cards.length,step=STC.step;
   const body=step==='about'?stAbout(ST):step==='words'?stWords(ST):stRead_(ST);
   $('#view').innerHTML=`<div class="stx">
@@ -78,7 +78,7 @@ function stAboutHy(ST){return `<section class="box st-hytext">
    ${ST.cards.map(c=>`<h3 class="arm">${esc(c.hy)} <small>${esc(c.ru)}</small></h3><p>${c.s.map(x=>`<span class="st-hs ${ST_HYALL?'open':''}" role="button" tabindex="0" aria-expanded="${ST_HYALL}"><span class="arm hy">${esc(x[0])}</span><span class="ru">${esc(x[1])}</span></span>`).join(' ')}</p>`).join('')}
    <button class="link st-all" id="st-hyall">${ST_HYALL?'Скрыть перевод':'Показать весь перевод'}</button></section>`}
 function wireAbout(ST){
-  document.querySelectorAll('.st-lang button').forEach(b=>b.onclick=()=>{if(ST_LANG===b.dataset.l)return;ST_LANG=b.dataset.l;renderStories(ST.id)});
+  document.querySelectorAll('.st-lang [data-l]').forEach(b=>b.onclick=()=>{if(ST_LANG===b.dataset.l)return;ST_LANG=b.dataset.l;renderStories(ST.id)});
   document.querySelectorAll('.st-hs').forEach(b=>{const t=()=>{const o=!b.classList.contains('open');b.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};
     b.onclick=t;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
   const a=$('#st-hyall');if(a)a.onclick=()=>{ST_HYALL=!ST_HYALL;renderStories(ST.id)}

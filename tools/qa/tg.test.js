@@ -60,8 +60,10 @@ test('отказался → при серии 3 дня спрашивает е�
   await p.evaluate(()=>document.querySelector('[data-nt="0"]').click());
   await p.evaluate(()=>{closeLesson();startLesson(LESSONS[2],false);return __solveAll()});await p.waitForTimeout(200);
   if(await p.evaluate(()=>!!document.getElementById('ask-nt')))out.push('спросил в третий раз');return out.concat(p.errs)});
-test('кто выключил напоминания сам — того не спрашивает',async b=>{const out=[],p=await page(b,{st:{v:3,xp:100,done:{ab1a:1},streak:5,best:5,lastDay:d(-1),notif:{on:true,freq:1,hour:null}}});
-  await p.evaluate(()=>{location.hash='profile';route()});await p.waitForTimeout(200);await p.evaluate(()=>document.getElementById('sw-nt').click());await p.waitForTimeout(200);
+test('кто выключил напоминания сам — того не спрашивает',async b=>{const out=[],p=await page(b,{serverOn:true,st:{v:3,xp:100,done:{ab1a:1},streak:5,best:5,lastDay:d(-1),notif:{on:true,freq:1,hour:null}}});
+  await p.evaluate(()=>{location.hash='profile';route()});await p.waitForSelector('#sw-nt',{timeout:3000});await p.evaluate(()=>document.getElementById('sw-nt').click());
+  /* ждём по признаку, а не по таймеру: под нагрузкой 200 мс бывало мало */
+  await p.waitForFunction(()=>S.notif&&!S.notif.on,null,{timeout:3000}).catch(()=>{});
   const n=await p.evaluate(()=>S.notif);if(n.on||!n.off)out.push('выключение не запомнилось: '+JSON.stringify(n));
   await p.evaluate(()=>{startLesson(LESSONS[1],false);return __solveAll()});await p.waitForTimeout(200);if(await p.evaluate(()=>!!document.getElementById('ask-nt')))out.push('всё равно спросил');return out.concat(p.errs)});
 test('кнопка под напоминанием (?r=new#go): урок сразу, событие remind, метка убрана',async b=>{const out=[],p=await page(b,{st:{v:3,xp:100,done:{ab1a:1}},search:'?r=new',hash:'#go'});
@@ -92,7 +94,7 @@ test('айфон: двойное касание «Проверить» не пр
   const bx=await (await p.$('#chk')).boundingBox(),x=bx.x+bx.width/2,y=bx.y+bx.height/2;
   await p.touchscreen.tap(x,y);await p.waitForTimeout(90);await p.touchscreen.tap(x,y);await p.waitForTimeout(150);
   const st=await p.evaluate(()=>({s:LS.state,fb:!!document.querySelector('#lfoot .fb')}));if(st.s!=='checked'||!st.fb)out.push('объяснение проскочило: '+JSON.stringify(st));
-  await p.waitForTimeout(400);await p.touchscreen.tap(x,y);await p.waitForTimeout(250);if(await p.evaluate(()=>LS.state==='checked'))out.push('«Дальше» не срабатывает и после паузы');
+  await p.waitForTimeout(400);await p.touchscreen.tap(x,y);if(!(await p.waitForFunction(()=>LS.state!=='checked',null,{timeout:2000}).then(()=>1,()=>0)))out.push('«Дальше» не срабатывает и после паузы');
   await ctx.close();return out.concat(errs)});
 
 (async()=>{const b=await chromium.launch();let pass=0,fail=0;const t0=Date.now();

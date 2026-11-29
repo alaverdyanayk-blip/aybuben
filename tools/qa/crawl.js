@@ -30,7 +30,8 @@ for(const [W,th] of (process.env.WS?JSON.parse(process.env.WS):[[360,'light'],[3
        if(R.right>iw+2&&!el.closest('[style*="overflow"],.games,.hscroll,.tracks,.seg,.chips,.abc-strip,.st-dots')){let o=el.parentElement,clip=false;while(o){const s=getComputedStyle(o);if(/(auto|scroll|hidden|clip)/.test(s.overflowX)){clip=true;break}o=o.parentElement}
          if(!clip){bad.push('шире экрана: '+(el.id?'#'+el.id:el.className||el.tagName)+' '+Math.round(R.right));break}}}
      /* текст, обрезанный многоточием или вылезающий из кнопок */
-     for(const el of document.querySelectorAll('button,.chip,.pill')){if(el.offsetParent&&el.clientWidth&&el.scrollWidth>el.clientWidth+2)bad.push('текст не влезает: '+(el.id||el.className)+' «'+el.textContent.trim().slice(0,30)+'»')}
+     for(const el of document.querySelectorAll('button,.chip,.pill')){if(el.matches('.spk.sm,.ph-back'))continue;// у них невидимая зона нажатия ::after (touch.css), она раздувает scrollWidth
+     if(el.offsetParent&&el.clientWidth&&el.scrollWidth>el.clientWidth+2)bad.push('текст не влезает: '+(el.id||el.className)+' «'+el.textContent.trim().slice(0,30)+'»')}
      return bad});
    r.slice(0,4).forEach(m=>add(W+th+' '+tag,m))};
  const go=async(h,tag)=>{await p.evaluate(h=>{location.hash=h;route()},h);await check(tag||h)};
