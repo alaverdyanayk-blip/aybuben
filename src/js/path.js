@@ -18,16 +18,14 @@ function renderLearn(){
   const ctaHtml=curIdx>=0&&S.xp?`<span>Продолжить</span><small>${esc(LESSONS[curIdx].t)}</small>`:esc(ctaLabel);
   const due=dueKeys().length,wl=wod?[...wod.a].length:0;
   const fresh=!S.xp&&!Object.keys(S.done).length;
-  /* Новичок видит приветствие: кто такой Циро, как устроен курс, выбор цели дня. */
+  /* Новичок видит приветствие: кто такой Циро и один вопрос, с чего начать. Цель дня спрашиваем в конце первого урока (разбор Дизайнера 29.11, решение 1). */
   const heroHtml=fresh?`<section class="hero welcome">
-    <div class="hero-tx"><div class="hy"><span class="hy-top"><b>Բարև!</b>${spk('Բարև','sm')}</span><span class="tr">Привет! Я Циро, армянский абрикос</span></div><p>Научу читать и писать по-армянски. Уроки короткие — по 3–5 минут.</p></div>
+    <div class="hero-tx"><div class="hy"><span class="hy-top"><b>Բարև!</b>${spk('Բարև','sm')}</span><span class="tr">Привет! Я Циро, армянский абрикос</span></div><p>Научу читать и писать по-армянски. Уроки короткие, по 3–5 минут.</p></div>
     <button class="hero-ciro" id="ciro" aria-label="Циро, нажми — поздоровается">${mascot('happy','m-idle')}</button>
-    <ol class="steps3"><li><b class="arm">Ա</b>буквы</li><li><b class="arm">տուն</b>слова</li><li><b class="arm">Բարև</b>фразы</li></ol>
-    <div class="w-goal"><span>Сколько заниматься в день?</span><div class="w-goals" role="group" aria-label="Цель дня">${[[10,'1 урок'],[20,'2 урока'],[30,'3 урока']].map(([v,t])=>`<button data-wg="${v}" aria-pressed="${S.goal===v}">${t}</button>`).join('')}</div></div>
     <div class="w-start"><span>Вы уже знаете армянские буквы?</span>
      <button class="btn cta" id="cta">Нет, начать с нуля</button>
-     <button class="btn w-test" id="place">Знаю часть — пройти тест</button>
-     <small>Тест займёт пару минут и откроет уроки, которые вы уже знаете.</small></div></section>`
+     <button class="btn w-test" id="place">Знаю часть, пройти тест</button>
+     <small>Тест займёт пару минут и откроет знакомые уроки</small></div></section>`
    :`<section class="hero tod-${g.tod}">
     <div class="hero-tx"><div class="hy"><span class="hy-top"><b>${g.hy}!</b>${spk(g.hy,'sm')}</span><span class="tr">${g.tr}</span></div><p>${stt.t}</p></div>
     <button class="hero-ciro" id="ciro" aria-label="Циро, нажми — поздоровается">${mascot(stt.mood,'m-idle')}</button>
@@ -66,7 +64,6 @@ function renderLearn(){
   wireDq();
   const pb=$('#place');if(pb)pb.onclick=startPlacement;
   $('#cta').onclick=()=>{if(curIdx<0)return startPractice();if(hearts()>0)startLesson(LESSONS[curIdx],false);else lessonSheet(curIdx)};
-  document.querySelectorAll('[data-wg]').forEach(b=>b.onclick=()=>{S.goal=+b.dataset.wg;save();document.querySelectorAll('[data-wg]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawHud()});
   const pr=$('#prac');if(pr)pr.onclick=startPractice;
   const wd=$('#wod');if(wd){wd.onclick=()=>say(wod.a);wd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();say(wod.a)}}}
   wireNews();

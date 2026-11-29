@@ -233,6 +233,12 @@ test('разбор Дизайнера 29.11: шапка новичка, меню
   e(document.querySelectorAll('.st-sc .ini').length===ST_SOON.person.length&&!document.querySelector('.st-q'),'«скоро» не плитками');
   ST_SOON.person.forEach(([t,hy])=>e(/[Ա-Ֆ]/.test(hy[0]),'нет армянского имени: '+t));
   return out});
+test('первый экран новичка: один вопрос; цель дня спрашивается в конце первого урока, и только там',()=>{const out=[],e=(c,w)=>{if(!c)out.push(w)};
+  __fresh();location.hash='learn';route();e($('#cta')&&$('#place')&&!document.querySelector('.steps3,[data-wg]'),'на приветствии остались шаги или выбор цели');
+  const run=()=>{startLesson(LESSONS[0],false);for(let g=0;g<40&&LS&&LS.state!=='end';g++){const c=LS.cur;if($('#nxt')){next();continue}if(c.type==='choice'){selectOpt(LS.opts.indexOf(c.correct));check();next()}else next()}};
+  run();const b=document.querySelector('[data-eg="30"]');e(b,'в конце первого урока нет вопроса о цели дня');b&&b.click();e(S.goal===30,'цель дня не сохранилась');closeLesson();
+  run();e(!document.querySelector('[data-eg]'),'цель дня спрашивается и после второго урока');closeLesson();
+  return out});
 test('1500 случайных нажатий без ошибок',async()=>{__fresh({xp:300,done:{ab1a:1,ab1b:1,ab1w:1}});location.hash='learn';route();
   for(let i=0;i<1500;i++){const els=[...document.querySelectorAll('button:not([disabled]),[role=button],.tile,.opt,.mi,a[href^="#"]')].filter(e=>e.offsetParent!==null&&!/Сбросить|reset/i.test(e.textContent+(e.id||'')));
     if(!els.length){location.hash='learn';route();continue}els[(Math.random()*els.length)|0].click();if(i%200===199){const el=document.getElementById('lesson');if(el&&Math.random()<.5)closeLesson()}}

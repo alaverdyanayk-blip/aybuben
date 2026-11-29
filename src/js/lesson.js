@@ -141,6 +141,7 @@ function finishLesson(){
   const xp=prac?5:10+(perfect?5:0);
   const PL=LS.lesson.ph;let phFirst=false;
   if(prac)track('practice');else if(PL)track('phrase',PL.id+'-'+PL.n);else{track('lesson',lref(LS.lesson));if(!S.done[LS.lesson.id])track('lesson_first',lref(LS.lesson))}
+  const firstEver=!prac&&!PL&&!LS.lesson.place&&!Object.keys(S.done).length;   // первый урок: здесь спрашиваем цель дня
   if(prac){S.hearts=Math.min(MAXH,hearts()+1)}else if(PL){const r=S.phr[PL.id]=S.phr[PL.id]||{},k='l'+PL.n;phFirst=!r[k];r[k]=(r[k]||0)+1;if(perfect)S.perfect++}else{S.done[LS.lesson.id]=(S.done[LS.lesson.id]||0)+1;if(perfect)S.perfect++}
   const goalBefore=todayXP()>=S.goal,lvBefore=level();addXP(xp);const goalNow=!goalBefore&&todayXP()>=S.goal;
   const newA=checkAch();save();
@@ -151,11 +152,13 @@ function finishLesson(){
   const mile=streakMile()+(FRZ.got?`<div class="unlock mile frz"><b>${IC.frost} Новая заморозка серии!</b><p style="margin:0">Если пропустишь день, огонёк не погаснет. Сейчас заморозок: ${frzLeft()} из ${FRZ_MAX}.</p></div>`:'');FRZ.got=0;if(!prac&&S.refBy&&!S.refClaimed)refClaim();save();syncU();
   $('#ex').innerHTML=`<div class="end"><span id="end-ciro">${mascot('cheer','m-jump')}</span><h2>${prac?'Тренировка окончена':perfect?'Урок без ошибок!':'Урок пройден!'}</h2>
    <div class="bubble">${line}${goalNow?`<p style="margin-top:6px;font-weight:700">Цель дня выполнена! Огонёк: ${streakNow()} ${plural(streakNow(),'день','дня','дней')}.</p>`:''}</div>
+   ${firstEver?`<div class="end-goal"><b>Сколько заниматься в день?</b><div class="eg-row" role="group" aria-label="Цель дня">${[[10,'1 урок'],[20,'2 урока'],[30,'3 урока']].map(([v,t])=>`<button data-eg="${v}" aria-pressed="${S.goal===v}">${t}</button>`).join('')}</div><small>Можно поменять в профиле</small></div>`:''}
    ${mile}${levelUps(lvBefore)}${PL&&PL.n===2&&phFirst?costumeUnlock(PL.id):''}
    <div class="tiles3"><div class="stat" style="--c:var(--gold-deep)"><div class="h">XP</div><div class="v">+${xp}</div></div><div class="stat" style="--c:var(--good)"><div class="h">Точность</div><div class="v">${acc}%</div></div><div class="stat" style="--c:var(--b3)"><div class="h">Время</div><div class="v">${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</div></div></div>
    ${learnedHtml(prac)}
    ${newA.length?`<div><p style="margin:0 0 8px;font-weight:700">Новое достижение</p><div class="achv-new">${newA.map(a=>`<button class="chip ach-sh" data-ach="${a.id}">${IC[a.ic]} ${esc(a.t)} <u>Поделиться</u></button>`).join('')}</div></div>`:''}${!prac?askNotif():''}${!prac&&!PL?inviteNudge():''}</div>`;
   $('#lfoot').className='l-foot';foot(`<span></span><button class="btn" id="nxt">Продолжить</button>`);tapNext($('#nxt'),closeLesson);$('#nxt').focus();
+  document.querySelectorAll('[data-eg]').forEach(b=>b.onclick=()=>{S.goal=+b.dataset.eg;save();document.querySelectorAll('[data-eg]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   wireWear('#end-ciro');wireGrowth();document.querySelectorAll('.ach-sh').forEach(b=>b.onclick=()=>achShare(b.dataset.ach));sWin();confetti();
 }
 /* Итог урока: какие буквы и слова встретились (со звуком) и сколько ошибок вернётся в повторение */
