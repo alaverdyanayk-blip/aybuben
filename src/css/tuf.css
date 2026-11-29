@@ -539,3 +539,44 @@ button.ach:active{transform:translateY(2px)}
 .sm-p:focus-visible .sm-hit{stroke:#F0A23B;stroke-width:1.5}
 .sm-cap{margin:10px 0 0;font-size:15px;line-height:1.45;min-height:2.9em}.sm-cap span{color:var(--muted)}
 .sm-note{margin:6px 0 0;font-size:13px}
+/* ===== Разбор Дизайнера 29.11 (claude/design/review-2026-11-29.md) ===== */
+/* 2. Меню на телефоне: подпись у каждой вкладки, открытая — гранатовая плашка */
+@media (max-width:640px){
+  .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:6px;border-radius:26px}
+  .tabs button,.tabs button[aria-selected="true"]{flex:none;min-width:0;width:auto;height:auto;min-height:48px;padding:7px 0 6px;flex-direction:column;justify-content:center;gap:2px;border-radius:20px;font-size:11px;font-weight:600;color:var(--muted)}
+  .tabs button span:last-child,.tabs button[aria-selected="true"] span:last-child{position:static;width:auto;height:auto;clip-path:none;overflow:visible;line-height:1.15}
+  .tabs button[aria-selected="true"]{background:var(--brand);color:var(--on-brand);font-weight:700}
+  .tabs .abc{font-size:20px}
+}
+@media (max-width:350px){.tabs button,.tabs button[aria-selected="true"]{font-size:10px}.tabs button[aria-selected="true"]{padding:7px 0 6px}.tabs button[aria-selected="true"] span:last-child{position:static;width:auto;height:auto;clip-path:none}}
+/* 5. Шапка: у новичка вместо нулей одна плашка; подпись у кольца цели */
+.hud .pill.newb{font-size:13.5px;font-weight:700;color:var(--muted);padding:6px 12px}
+.hud .gtxt{display:inline!important;font-weight:800;color:var(--good)}
+@media (max-width:640px){.top-in{column-gap:10px}.hud .pill{padding:6px 10px}}
+@media (max-width:389px){.hud .sw{display:none}.hud .pill{padding:4px 7px}}
+/* 5. Конец пути: впереди — одной карточкой */
+.ahead{display:flex;flex-direction:column;gap:6px;text-align:left;width:100%;border:0;font:inherit;color:var(--ink);background:var(--surface);border-radius:20px;padding:16px;box-shadow:0 4px 0 var(--line);cursor:pointer}
+.ahead b{font-size:16px}.ahead span{font-size:13.5px;line-height:1.4;color:var(--muted)}.ahead em{font-style:normal;font-size:13.5px;font-weight:800;color:var(--brand)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ahead em{color:var(--apri)}}
+:root[data-theme="dark"] .ahead em{color:var(--apri)}
+/* 4. Задание: вопрос в пузыре у Циро, цифры вариантов только там, где есть клавиатура и мышь */
+.qhead{display:flex;align-items:flex-end;gap:10px;margin:2px 0 4px}
+.qhead .mascot{width:84px;height:84px;flex:none}
+.qhead h2{position:relative;flex:1;margin:0 0 18px;background:var(--surface);border-radius:18px;padding:12px 14px;box-shadow:0 3px 0 var(--line);font-size:19px;font-weight:800;line-height:1.25}
+.qhead h2::before{content:"";position:absolute;left:-7px;bottom:14px;width:14px;height:14px;background:inherit;transform:rotate(45deg);border-radius:3px}
+@media (max-width:360px){.qhead .mascot{width:66px;height:66px}.qhead h2{font-size:17px}}
+@media not ((hover:hover) and (pointer:fine)){.opt .k{display:none}.opts.one .opt{padding-left:14px}}
+.lcount{flex:none;font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap}
+/* 3. Истории «скоро»: каменная плитка с первой буквой имени */
+.st-soonp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.st-sc{background:var(--surface);border-radius:18px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 4px 0 var(--line);text-align:center;min-width:0}
+.st-sc .ini{width:64px;height:64px;border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--stone) 88%,#fff),var(--stone));box-shadow:0 4px 0 var(--stone-deep);display:flex;align-items:center;justify-content:center;font-family:var(--f-display);font-weight:800;font-size:38px;color:var(--brand);text-shadow:0 2px 0 var(--carve-hi)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .st-sc .ini{color:var(--apri);text-shadow:none}}
+:root[data-theme="dark"] .st-sc .ini{color:var(--apri);text-shadow:none}
+.st-sc b{font-size:14px;line-height:1.2;color:var(--ink)}.st-sc .arm{font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
+.st-ask{display:flex;align-items:center;gap:12px;background:var(--apri-soft);color:var(--ink);border-radius:18px;padding:10px 14px;text-decoration:none;font-size:14px;line-height:1.4}
+.st-ask .mascot{width:54px;height:54px;flex:none}
+.st-soonh{margin:6px 4px 0;font-size:13px;font-weight:700;color:var(--muted)}
+/* самые узкие телефоны (320 px): шапка в одну строку, подписи меню не обрезаются */
+@media (max-width:340px){.brand{font-size:19px}.brand .mascot{width:28px;height:28px}.hud .pill.newb{font-size:12px;padding:4px 8px}
+  .tabs{left:6px;right:6px}}

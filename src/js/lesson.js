@@ -14,7 +14,7 @@ function startLesson(lesson,practice){
     if(rv.length)items.splice(Math.max(1,items.length-1),0,...rv)}
   LS={lesson,practice,all:items.slice(),wrong:new Set(),queue:items.slice(),total:items.filter(x=>x.type!=='teach'&&x.type!=='letter'&&x.type!=='trace').length,done:0,mistakes:0,combo:0,best:0,start:Date.now(),cur:null,state:'answer'};
   const el=document.createElement('div');el.className='lesson';el.id='lesson';
-  el.innerHTML=`<div class="l-top"><button class="x" id="lquit" aria-label="Выйти из урока">✕</button><div class="prog"><i id="lprog" style="width:0"></i></div><span class="pill heart" id="lhearts"></span></div><div class="l-body"><div class="ex" id="ex"></div></div><div class="l-foot" id="lfoot"></div>`;
+  el.innerHTML=`<div class="l-top"><button class="x" id="lquit" aria-label="Выйти из урока">✕</button><div class="prog"><i id="lprog" style="width:0"></i></div><span class="lcount" id="lcount"></span><span class="pill heart" id="lhearts"></span></div><div class="l-body"><div class="ex" id="ex"></div></div><div class="l-foot" id="lfoot"></div>`;
   $('#layer').appendChild(el);document.body.classList.add('locked');
   $('#lquit').onclick=quitLesson;
   next();
@@ -24,7 +24,7 @@ function quitLesson(){
   closeLesson()}
 function stopTrace(){if(LS&&LS.tr){LS.tr.destroy();LS.tr=null}}
 function closeLesson(){stopTrace();const el=$('#lesson');el&&el.remove();if(!$('#layer').children.length)document.body.classList.remove('locked');LS=null;route()}
-function hudLesson(){$('#lprog').style.width=(LS.total?LS.done/LS.total*100:0)+'%';$('#lhearts').innerHTML=LS.practice?`${IC.heart}∞`:`${IC.heart}${S.hearts}`}
+function hudLesson(){$('#lprog').style.width=(LS.total?LS.done/LS.total*100:0)+'%';$('#lcount').textContent=LS.total?`${Math.min(LS.total,LS.done+1)} из ${LS.total}`:'';$('#lhearts').innerHTML=LS.practice?`${IC.heart}∞`:`${IC.heart}${S.hearts}`}
 function next(){
   hudLesson();
   if(!LS.queue.length)return LS.lesson.place?finishPlacement():LS.lesson.story?finishStory():finishLesson();
@@ -38,7 +38,7 @@ function next(){
   else if(ex.type==='choice')renderChoice(ex,box);
   else if(ex.type==='build')renderBuild(ex,box);
   else if(ex.type==='match')renderMatch(ex,box);
-  if(ex.review)box.querySelector('h2')&&box.querySelector('h2').insertAdjacentHTML('beforebegin','<span class="rv-tag">Повторение</span>');
+  if(ex.review){const h=box.querySelector('.qhead')||box.querySelector('h2');h&&h.insertAdjacentHTML('beforebegin','<span class="rv-tag">Повторение</span>')}
   $('.l-body').scrollTop=0;
 }
 function foot(html){$('#lfoot').innerHTML=`<div class="foot-in">${html}</div>`}
@@ -59,20 +59,22 @@ function exSyl(l,syl){
   if(!syl.length)return `<div class="ex-word"><span class="lbl">Первая буква</span><div class="ew-mean"><span>С неё начинается армянский алфавит. По названиям первых двух букв, «айб» и «бен», он и называется «Айбубен». Слоги и слова начнутся со следующей буквы.</span></div></div>`;
   return `<div class="ex-word"><span class="lbl">Читаем слоги</span><div class="syls">${syl.map(t=>`<span class="syl"><b class="arm">${t}</b><small>${esc(units(t).map(u=>((BY[u]||{}).s||u).split(' / ')[0]).join(''))}</small></span>`).join('')}</div><div class="ew-mean"><span>Первые слова откроются, когда выучите ещё пару букв.</span></div></div>`}
 function renderLetterCard(l,box,ex={}){box.insertAdjacentHTML('beforeend',`<h2>Новая буква</h2><div class="letter-card"><div class="lc-hero"><div class="gl">${l.U}${l.U!==l.k?`<small>${l.k}</small>`:''}</div><div class="info"><span class="snd-row"><span class="chip lg">${esc(l.s)}</span>${spk(letterSnd(l))}</span><span class="nm-row">Название: «${esc(l.nm)}» <span class="arm">${esc(l.hn)}</span>${spk(l.hn,'sm')}</span></div></div><p style="margin:0">${esc(tipOf(l))}</p>${ex.syl?exSyl(l,ex.syl):exWord(l,ex.ex)}</div>`);footNext();if(!ex.syl)autoSay(ex.ex?ex.ex.a:l.w)}
+/* Вопрос задания — в пузыре у Циро (разбор Дизайнера 29.11) */
+function qhead(t){return `<div class="qhead">${mascot('think','m-idle')}<h2>${esc(t)}</h2></div>`}
 function renderChoice(ex,box){
   const opts=shuffle(ex.options);LS.opts=opts;
   const pre=preSay(ex);
   let bigHtml=ex.bigCls==='sent'?esc(ex.big).replace('___','<span class="gap">?</span>'):esc(ex.big);
   if(ex.listen)bigHtml=`<div class="listen-row">${spk(ex.listen,'huge')}${spkSlow(ex.listen)}</div>`;else if(pre)bigHtml+=spk(pre);
   const d=ex.dlg,bigBox=d?`<div class="dlg">${mascot('happy','m-idle',ex.outfit)}<div class="bubble"><span class="who">${esc(ex.who)}</span><span class="dq">${esc(d.q[0])}${spk(d.q[0],'sm')}</span><span class="dr">«${esc(d.q[1])}»</span><span class="dm">${esc(d.q[2])}</span></div></div>`:`<div class="big ${ex.listen?'':ex.bigCls||'word'}">${bigHtml}</div>`;
-  box.insertAdjacentHTML('beforeend',`<h2>${esc(ex.prompt)}</h2>${bigBox}${ex.sub?`<div class="sub">${esc(ex.sub)}</div>`:''}
+  box.insertAdjacentHTML('beforeend',`${d?`<h2>${esc(ex.prompt)}</h2>`:qhead(ex.prompt)}${bigBox}${ex.sub?`<div class="sub">${esc(ex.sub)}</div>`:''}
    <div class="opts ${ex.optR?'one':''}">${opts.map((o,i)=>`<button class="opt ${ex.optArm?'arm':''}" data-i="${i}" aria-pressed="false"><span class="k">${i+1}</span>${esc(o)}${ex.optR&&PHMAP.has(o)?`<small class="or">${esc(PHMAP.get(o)[1])}</small>`:''}</button>`).join('')}</div>`);
   box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>selectOpt(+b.dataset.i));
   footCheck(false);if(ex.listen)autoSay(ex.listen);else if(pre)autoSay(pre);else if(d&&hasAudio(d.q[0]))autoSay(d.q[0]);
 }
 const ARMRE=/[\u0531-\u0587]/;
 function preSay(ex){if(ex.listen)return null;if(!ARMRE.test(ex.big)||ex.big.includes('___'))return null;
-  if(/^Как это читается|^Как читается это слово|^Как сказать на литературном|^Добавьте артикль|^Сделайте множественное|^Где ударение|^Какой знак|^Что значит знак/.test(ex.prompt))return null;
+  if(/^Как это читается|^Как читается это слово|^Как читается эта буква|^Как сказать на литературном|^Добавьте артикль|^Сделайте множественное|^Где ударение|^Какой знак|^Что значит знак/.test(ex.prompt))return null;
   return hasAudio(ex.big)?ex.big:null}
 function postSay(ex){if(ex.listen)return ex.listen;if(/^Как читается это слово/.test(ex.prompt)&&hasAudio(ex.big))return ex.big;if(ex.type==='build')return ex.show;
   if(ex.optArm&&hasAudio(ex.correct))return ex.correct;
@@ -81,7 +83,7 @@ function postSay(ex){if(ex.listen)return ex.listen;if(/^Как читается 
 function selectOpt(i){if(LS.state!=='answer')return;LS.sel=i;document.querySelectorAll('#ex .opt').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('#chk').disabled=false}
 function renderBuild(ex,box){
   const tiles=shuffle(ex.tiles.map((t,i)=>({t,i})));LS.built=[];
-  box.insertAdjacentHTML('beforeend',`<h2>${esc(ex.prompt)}</h2><div class="big ru" style="min-height:80px">${ex.listen?`<div class="listen-row">${spk(ex.listen,'huge')}${spkSlow(ex.listen)}</div>`:esc(ex.sub)}</div><div class="answer-line ${ex.letters?'letters':''}" id="aline"></div><div class="bank" id="bank">${tiles.map(o=>`<button class="tile ${ex.letters?'l':''}" data-i="${o.i}">${esc(o.t)}</button>`).join('')}</div>`);
+  box.insertAdjacentHTML('beforeend',`${qhead(ex.prompt)}<div class="big ru" style="min-height:80px">${ex.listen?`<div class="listen-row">${spk(ex.listen,'huge')}${spkSlow(ex.listen)}</div>`:esc(ex.sub)}</div><div class="answer-line ${ex.letters?'letters':''}" id="aline"></div><div class="bank" id="bank">${tiles.map(o=>`<button class="tile ${ex.letters?'l':''}" data-i="${o.i}">${esc(o.t)}</button>`).join('')}</div>`);
   const draw=()=>{const a=$('#aline');a.innerHTML=LS.built.map(i=>`<button class="tile ${ex.letters?'l':''}" data-i="${i}">${esc(ex.tiles[i])}</button>`).join('');
     a.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{if(LS.state!=='answer')return;const i=+b.dataset.i;LS.built=LS.built.filter(x=>x!==i);draw()});
     document.querySelectorAll('#bank .tile').forEach(b=>b.classList.toggle('ghost',LS.built.includes(+b.dataset.i)));
@@ -93,7 +95,7 @@ function renderMatch(ex,box){
   const left=shuffle(ex.pairs.map((p,i)=>({t:p[0],i}))),right=shuffle(ex.pairs.map((p,i)=>({t:p[1],i})));
   const armL=/[Ա-֏]/.test(ex.pairs[0][0]),armR=/[Ա-֏]/.test(ex.pairs[0][1]);
   const lt=ex.pairs.every(p=>[...p[0]].length<=2&&[...p[1]].length<=2);
-  box.insertAdjacentHTML('beforeend',`<h2>${lt?'Заглавная и строчная':'Найдите пары'}</h2><div class="match${lt?' lt':''}"><div class="col">${left.map((o,k)=>`<button class="mi ${armL?'arm':''} ${o.t.length>11?'long':''}" style="grid-column:1;grid-row:${k+1}" data-s="L" data-i="${o.i}" aria-pressed="false">${esc(o.t)}</button>`).join('')}</div><div class="col">${right.map((o,k)=>`<button class="mi ${armR?'arm':''} ${o.t.length>11?'long':''}" style="grid-column:2;grid-row:${k+1}" data-s="R" data-i="${o.i}" aria-pressed="false">${esc(o.t)}</button>`).join('')}</div></div>`);
+  box.insertAdjacentHTML('beforeend',`${qhead(lt?'Заглавная и строчная':'Найдите пары')}<div class="match${lt?' lt':''}"><div class="col">${left.map((o,k)=>`<button class="mi ${armL?'arm':''} ${o.t.length>11?'long':''}" style="grid-column:1;grid-row:${k+1}" data-s="L" data-i="${o.i}" aria-pressed="false">${esc(o.t)}</button>`).join('')}</div><div class="col">${right.map((o,k)=>`<button class="mi ${armR?'arm':''} ${o.t.length>11?'long':''}" style="grid-column:2;grid-row:${k+1}" data-s="R" data-i="${o.i}" aria-pressed="false">${esc(o.t)}</button>`).join('')}</div></div>`);
   let selL=null,selR=null,matched=0,errs=0;
   box.querySelectorAll('.mi').forEach(b=>b.onclick=()=>{
     if(!lt&&ARMRE.test(b.textContent)&&S.voice!==false)say(b.textContent.trim());

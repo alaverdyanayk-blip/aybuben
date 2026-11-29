@@ -6,7 +6,8 @@ const storiesOpen=()=>S.unlockAll||LETTERS.every(letterLearned);
 const stRead=id=>Math.max(0,S.stR[id]|0);
 const stDone=id=>!!S.stQ[id];
 const ST_KINDS=[['person','Люди'],['event','События']];
-const ST_SOON={person:['Месроп Маштоц','Комитас','Андраник Озанян'],event:['Создание алфавита · 405','Аварайрская битва · 451','Сардарапатская битва · 1918']};
+/* «Скоро»: у людей — [имя, имя по-армянски] (первая буква армянского имени идёт на каменную плитку) */
+const ST_SOON={person:[['Месроп Маштоц','Մեսրոպ Մաշտոց'],['Комитас','Կոմիտաս'],['Андраник Озанян','Անդրանիկ']],event:['Создание алфавита · 405','Аварайрская битва · 451','Сардарапатская битва · 1918']};
 const ST_STEPS=[['about','Рассказ'],['words','Слова'],['read','Читаем'],['quiz','Вопросы']];
 let STC={id:null,i:0,all:false,step:'about'},ST_KIND='person',ST_LANG='ru',ST_HYALL=false;
 const stNote=t=>{let e=$('#st-msg');if(!e){e=document.createElement('p');e.id='st-msg';e.className='note st-msg';e.setAttribute('role','status');$('.st-steps').after(e)}e.textContent=t};
@@ -30,12 +31,16 @@ function renderStories(sub){const ST=STORIES.find(x=>x.id===sub);
   if(step==='read')wireRead(ST);
   if(step==='about')wireAbout(ST)}
 /* Вкладка закрыта: кольцо прогресса букв, обложки историй под замком и что будет дальше */
+/* Карточки «скоро» о людях: каменная плитка с первой буквой армянского имени */
+function stSoonP(){return `<div class="st-soonp">${ST_SOON.person.map(([t,hy])=>`<div class="st-sc"><span class="ini" aria-hidden="true">${esc([...hy][0])}</span><b>${esc(t)}</b><span class="arm">${esc(hy)}</span></div>`).join('')}</div>`}
+function stAsk(){return `<a class="st-ask" href="${CONTACT.url}" target="_blank" rel="noopener">${mascot('think','',null)}<span>Чью историю добавить дальше? Напишите автору, Циро передаст.</span></a>`}
 function storyTeaser(){const kn=LETTERS.filter(letterLearned).length,N=LETTERS.length,left=N-kn,C=2*Math.PI*44,les=LESSONS.filter(l=>l.abc&&!/w$/.test(l.id)&&!S.done[l.id]).length;
   $('#view').innerHTML=`<div class="stx">
    <section class="st-lock"><svg class="st-ring" viewBox="0 0 104 104" role="img" aria-label="Выучено ${kn} из ${N} букв"><circle cx="52" cy="52" r="44" class="bg"/><circle cx="52" cy="52" r="44" class="fg" stroke-dasharray="${(C*kn/N).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 52 52)"/><text x="52" y="52" class="n">${kn}</text><text x="52" y="69" class="d">из ${N}</text></svg>
     <div><h2>Истории откроются через ${left} ${plural(left,'букву','буквы','букв')}</h2><p>${les?`Это примерно ${les} ${plural(les,'урок','урока','уроков')}. `:''}Читаем по-армянски о героях и событиях армянской истории.</p></div></section>
    <div class="st-tgrid">${STORIES.filter(s=>(s.kind||'person')==='person').map(s=>`<div class="st-tc on"><span class="st-lk" aria-hidden="true">${IC.lock||'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7a5 5 0 0 1 10 0v3h1v11H6V10zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>'}</span>${mascot('happy','',stCos(s).id)}<b>${esc(s.t)}</b><span class="arm">${esc(s.hy)}</span><em>+ костюм для Циро</em></div>`).join('')}
-    ${ST_SOON.person.map(t=>`<div class="st-tc"><span class="st-q">${mascot('think','',null)}</span><b>${esc(t)}</b><em>скоро</em></div>`).join('')}</div>
+</div>
+   <p class="st-soonh">Скоро в приложении</p>${stSoonP()}
    <button class="btn" id="st-go">Учить буквы дальше</button></div>`;
   $('#st-go').onclick=()=>{location.hash='learn'}}
 function storyList(){const kind=ST_KIND,list=STORIES.filter(s=>(s.kind||'person')===kind);
@@ -43,7 +48,7 @@ function storyList(){const kind=ST_KIND,list=STORIES.filter(s=>(s.kind||'person'
     <div class="st-intro">${ciroSay('happy',`<p><b>Истории.</b> Люди и события армянской истории. Сначала коротко по-русски, потом читаем по-армянски. Нажмите на предложение, и появится перевод.</p><p>Дочитайте историю и ответьте на вопросы. За истории о людях Циро получит костюм героя.</p>`)}</div>
     <div class="seg st-kinds" role="group" aria-label="Что читать">${ST_KINDS.map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===kind}">${t}</button>`).join('')}</div>
     ${list.length?`<div class="st-grid">${list.map(s=>{const n=s.cards.length,r=Math.min(stRead(s.id),n);return `<button class="st-card" data-st="${s.id}"><span class="st-art">${stArt(s,stDone(s.id)?'cheer':'happy')}</span><span class="st-tx"><b>${esc(s.t)}</b><span class="arm hy">${esc(s.hy)}</span><span class="d">${esc(s.years)} · ${esc(s.d)}</span><span class="st-pr"><i style="width:${Math.round(r/n*100)}%"></i></span><em>${stDone(s.id)?'Прочитано, костюм получен':r?`Прочитано ${r} из ${n}`:'Новая история'}</em></span></button>`}).join('')}</div>`:''}
-    ${(ST_SOON[kind]||[]).length?`<div class="box st-soon"><h3>Скоро</h3><div class="st-soon-l">${ST_SOON[kind].map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>`:list.length?`<p class="note" style="text-align:center">Скоро будут новые истории.</p>`:''}
+    ${kind==='person'?`<p class="st-soonh">Скоро в приложении</p>${stSoonP()}${stAsk()}`:(ST_SOON[kind]||[]).length?`<div class="box st-soon"><h3>Скоро</h3><div class="st-soon-l">${ST_SOON[kind].map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>${stAsk()}`:list.length?`<p class="note" style="text-align:center">Скоро будут новые истории.</p>`:''}
   </div>`;
   document.querySelectorAll('.st-kinds button').forEach(b=>b.onclick=()=>{ST_KIND=b.dataset.k;storyList()});
   document.querySelectorAll('.st-card').forEach(b=>b.onclick=()=>{location.hash='stories/'+b.dataset.st})}
