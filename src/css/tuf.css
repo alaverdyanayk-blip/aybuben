@@ -539,3 +539,5 @@ button.ach:active{transform:translateY(2px)}
 .sm-p:focus-visible .sm-hit{stroke:#F0A23B;stroke-width:1.5}
 .sm-cap{margin:10px 0 0;font-size:15px;line-height:1.45;min-height:2.9em}.sm-cap span{color:var(--muted)}
 .sm-note{margin:6px 0 0;font-size:13px}
+/* закрытая вкладка «Истории»: у событий вместо Циро картинка-символ */
+.st-tc .st-ti{width:96px;height:96px;border-radius:18px;overflow:hidden;display:block}
