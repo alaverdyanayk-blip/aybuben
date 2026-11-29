@@ -4,7 +4,7 @@ function drawHud(){applyFreeze();const st=streakNow(),fz=frzLeft();
   /* До первого урока нули ничего не говорят: одна плашка. Сердца видны только в уроке (там они и тратятся). */
   if(!S.xp&&!st&&!Object.keys(S.done).length){$('#hud').innerHTML=`<span class="pill newb">Урок на 3–5 минут</span>`;return}
   const gl=Math.max(1,Math.round(S.goal/10)),dl=Math.min(gl,Math.floor(todayXP()/10));   // цель — в уроках (1 урок ≈ 10 XP)
-  $('#hud').innerHTML=`<button class="pill flame ${S.lastDay===today()?'':'off'}" id="hud-st" aria-label="Серия: ${st} ${plural(st,'день','дня','дней')}, заморозок ${fz}">${IC.flame}${st}<span class="sw"> ${plural(st,'день','дня','дней')}</span>${fz&&st?`<i class="fz" aria-hidden="true">${IC.frost}</i>`:''}</button><span class="pill" title="Цель дня: ${dl} из ${gl} ${plural(gl,'урока','уроков','уроков')}" aria-label="Цель дня: ${dl} из ${gl} ${plural(gl,'урока','уроков','уроков')}">${ring(todayXP(),S.goal)}<span class="gtxt">${dl}/${gl}</span></span>`;
+  $('#hud').innerHTML=`<button class="pill flame ${S.lastDay===today()?'':'off'}" id="hud-st" aria-label="Серия: ${st} ${plural(st,'день','дня','дней')}, заморозок ${fz}">${IC.flame}${st}${st?`<span class="sw"> ${plural(st,'день','дня','дней')}</span>`:''}${fz&&st?`<i class="fz" aria-hidden="true">${IC.frost}</i>`:''}</button><span class="pill" title="Цель дня: ${dl} из ${gl} ${plural(gl,'урока','уроков','уроков')}" aria-label="Цель дня: ${dl} из ${gl} ${plural(gl,'урока','уроков','уроков')}">${ring(todayXP(),S.goal)}<span class="gtxt">${dl}/${gl}</span></span>`;
   $('#hud-st').onclick=streakSheet}
 /* Окно серии: огонёк, рекорд, заморозки и последние 7 дней (занимался / заморожен / пропуск) */
 function streakSheet(){const st=streakNow(),fz=frzLeft(),fd=new Set(S.frzDays||[]);

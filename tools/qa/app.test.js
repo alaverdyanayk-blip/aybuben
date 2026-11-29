@@ -129,6 +129,7 @@ test('новые слова: сначала «как читается», зна�
   return [...new Set(out)].slice(0,12)});
 test('истории: закрыты до конца алфавита; карточки и перевод по нажатию; вопросы дают костюм; данные в порядке',async()=>{const out=[],e=(c,w)=>{if(!c)out.push(w)};
   __fresh();location.hash='stories';route();e(/Истории откроются/.test($('#view').textContent),'раздел открыт без алфавита');
+  e(STORIES.filter(x=>x.kind==='event').every(x=>[...document.querySelectorAll('.st-tc b')].some(b=>b.textContent===x.t)),'закрытая вкладка: не видно событий');
   for(const st of STORIES){if(st.kind==='event'){e(st.img&&!HISTC.some(c=>c.st===st.id),st.id+': у события должна быть картинка и не должно быть костюма')}else e(HISTC.some(c=>c.st===st.id),st.id+': нет костюма');e(st.quiz.every(q=>!q.w.includes(q.a)&&new Set([q.a,...q.w]).size===4),st.id+': варианты в вопросах');
     st.cards.forEach((c,i)=>{e(c.s.length>=2,st.id+' '+i+': мало предложений');c.s.forEach(x=>{e(/[\u0531-\u0587]/.test(x[0])&&/[а-яё]/i.test(x[1]),st.id+' '+i+': пара предложение/перевод');e(/։$/.test(x[0]),st.id+' '+i+': нет армянской точки: '+x[0])})})}
   __fresh({done:Object.fromEntries(LESSONS.filter(l=>UNITS[l.unit].alpha).map(l=>[l.id,1]))});e(document.querySelector('.tabs [data-view="stories"]'),'нет вкладки «Истории»');location.hash='stories';route();e(document.querySelector('.st-card[data-st="nzhdeh"]'),'нет карточки истории');

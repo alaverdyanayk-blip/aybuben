@@ -580,3 +580,5 @@ button.ach:active{transform:translateY(2px)}
 /* самые узкие телефоны (320 px): шапка в одну строку, подписи меню не обрезаются */
 @media (max-width:340px){.brand{font-size:19px}.brand .mascot{width:28px;height:28px}.hud .pill.newb{font-size:12px;padding:4px 8px}
   .tabs{left:6px;right:6px}}
+/* закрытая вкладка «Истории»: у событий вместо Циро картинка-символ */
+.st-tc .st-ti{width:96px;height:96px;border-radius:18px;overflow:hidden;display:block}
