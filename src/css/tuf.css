@@ -584,3 +584,4 @@ button.ach:active{transform:translateY(2px)}
 .eg-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .eg-row button{font:inherit;font-size:15px;font-weight:700;min-height:44px;border:0;border-radius:12px;background:var(--sunk);color:var(--ink)}
 .eg-row button[aria-pressed="true"]{background:var(--brand);color:var(--on-brand)}
+#view>a.box.ch-row{margin-top:14px}

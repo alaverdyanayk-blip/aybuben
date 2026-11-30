@@ -37,6 +37,7 @@ function renderLearn(){
     ${Object.keys(S.done).length?`<button class="qc" id="prac"><span class="lbl">Тренировка</span><span class="w">${due>30?'30+ слов':due?`${due} ${plural(due,'слово','слова','слов')}`:'10 заданий'}</span><span class="m">${due?'пора повторить':'+5 XP и сердце'}</span></button>`:''}
    </div>
    <button class="tile2 fact" id="fact">${mascot('think')}<span class="tx"><span class="lbl">Циро знает</span><span class="ft" id="fact-t">${FACTS[S.factI%FACTS.length]}</span><span class="more">Нажми — расскажу ещё</span></span></button></div>
+  ${fresh?`<a class="box ch-row" href="${CHANNEL}" target="_blank" rel="noopener" data-ch-row><span class="ch-ico" aria-hidden="true">📣</span><span><b>Загляни в канал Циро</b><small>Там много интересного: новости, новые уроки и истории</small></span><span class="ch-go" aria-hidden="true">›</span></a>`:''}
   <div class="units">`;
   const curUnit=curIdx<0?-1:LESSONS[curIdx].unit;
   /* Закрытые разделы дальше ближайшего — одной карточкой «Ещё N разделов впереди» (до нажатия «Показать все») */
@@ -67,6 +68,7 @@ function renderLearn(){
   const pr=$('#prac');if(pr)pr.onclick=startPractice;
   const wd=$('#wod');if(wd){wd.onclick=()=>say(wod.a);wd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();say(wod.a)}}}
   wireNews();
+  {const ch=$('[data-ch-row]');if(ch)ch.addEventListener('click',()=>track('channel','welcome'))}   /* новичок видит канал до первого урока */
   {const ah=$('#ahead');if(ah)ah.onclick=()=>{AHEAD=true;const y=window.scrollY;renderLearn();window.scrollTo(0,y)}}
   document.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>{EXPANDED.add(+b.dataset.exp);const y=window.scrollY;renderLearn();window.scrollTo(0,y)});
   document.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{EXPANDED.delete(+b.dataset.col);const y=window.scrollY;renderLearn();window.scrollTo(0,y)});
