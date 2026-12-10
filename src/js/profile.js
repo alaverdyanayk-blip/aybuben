@@ -36,6 +36,7 @@ function renderProfile(){
    <div class="box"><h3>Настройки</h3>
     ${notifRow()}
     <div class="toggle theme-row"><span>Тема</span><div class="seg" role="group" aria-label="Тема">${[['auto','Как в системе'],['light','Светлая'],['dark','Тёмная']].map(([v,t])=>`<button data-theme-set="${v}" aria-pressed="${(S.theme||'auto')===v}">${t}</button>`).join('')}</div></div>
+    ${nySeason()?`<div class="toggle"><span>Новогоднее оформление<br><span class="note">Само пропадёт после 14 января</span></span><button class="switch" role="switch" id="sw-ny" aria-checked="${!S.nyOff}" aria-label="Новогоднее оформление"></button></div>`:''}
     <div class="toggle"><span>Произносить слова автоматически<br><span class="note">Кнопка с динамиком работает всегда</span></span><button class="switch" role="switch" id="sw-voice" aria-checked="${S.voice!==false}" aria-label="Автоозвучка"></button></div>
     <div class="toggle"><span>Звуки в уроках</span><button class="switch" role="switch" id="sw-sound" aria-checked="${S.sound}" aria-label="Звуки"></button></div>
     <div class="toggle"><span>Тест на уровень<br><span class="note">Проверит, какие буквы вы уже знаете, и отметит их пройденными</span></span><button class="btn plain sm" id="place-p">Пройти</button></div>
@@ -48,6 +49,7 @@ function renderProfile(){
   document.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.themeSet;save();applyThemePref();renderProfile()});
   const chr=$('[data-ch-row]');if(chr)chr.addEventListener('click',()=>track('channel','profile'));
   $('#sw-voice').onclick=()=>{S.voice=S.voice===false;save();renderProfile()};
+  if($('#sw-ny'))$('#sw-ny').onclick=()=>{S.nyOff=!S.nyOff;save();route()};
   $('#sw-sound').onclick=()=>{S.sound=!S.sound;save();renderProfile()};
   $('#place-p').onclick=startPlacement;
   $('#sw-all').onclick=()=>{S.unlockAll=!S.unlockAll;save();renderProfile()};

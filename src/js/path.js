@@ -19,14 +19,14 @@ function renderLearn(){
   const due=dueKeys().length,wl=wod?[...wod.a].length:0;
   const fresh=!S.xp&&!Object.keys(S.done).length;
   /* Новичок видит приветствие: кто такой Циро и один вопрос, с чего начать. Цель дня спрашиваем в конце первого урока (разбор Дизайнера 29.11, решение 1). */
-  const heroHtml=fresh?`<section class="hero welcome">
+  const heroHtml=fresh?`<section class="hero welcome${nyHeroCls()}">${nyHeroFx()}
     <div class="hero-tx"><div class="hy"><span class="hy-top"><b>Բարև!</b>${spk('Բարև','sm')}</span><span class="tr">Привет! Я Циро, армянский абрикос</span></div><p>Научу читать и писать по-армянски. Уроки короткие, по 3–5 минут.</p></div>
     <button class="hero-ciro" id="ciro" aria-label="Циро, нажми — поздоровается">${mascot('happy','m-idle')}</button>
     <div class="w-start"><span>Вы уже знаете армянские буквы?</span>
      <button class="btn cta" id="cta">Нет, начать с нуля</button>
      <button class="btn w-test" id="place">Знаю часть, пройти тест</button>
      <small>Тест займёт пару минут и откроет знакомые уроки</small></div></section>`
-   :`<section class="hero tod-${g.tod}">
+   :`<section class="hero tod-${g.tod}${nyHeroCls()}">${nyHeroFx()}
     <div class="hero-tx"><div class="hy"><span class="hy-top"><b>${g.hy}!</b>${spk(g.hy,'sm')}</span><span class="tr">${g.tr}</span></div><p>${stt.t}</p></div>
     <button class="hero-ciro" id="ciro" aria-label="Циро, нажми — поздоровается">${mascot(stt.mood,'m-idle')}</button>
     <div class="goal"><div class="bar ${pct>=100?'good':''}" role="img" aria-label="Цель дня: ${tx} из ${S.goal} XP"><i style="width:${pct}%"></i></div><b>Цель дня · ${tx} из ${S.goal}</b></div>

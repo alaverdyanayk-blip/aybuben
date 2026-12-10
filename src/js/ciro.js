@@ -1,5 +1,6 @@
 /* Циро: рисунок, настроения, наряды и костюмы, приветствие. */
 function outfitSvg(o){const K='#2B1E22';
+ if(o&&o.startsWith('ny'))return nySvg(o);
  if(COSTUMES.some(c=>c.id===o)||REFC.some(c=>c.id===o)||HISTC.some(c=>c.id===o))return costumeSvg(o);
  if(o==='glasses')return `<g fill="#fff" fill-opacity=".18" stroke="${K}" stroke-width="3"><circle cx="47" cy="61" r="12.5"/><circle cx="73" cy="61" r="12.5"/></g><path d="M59 59.5Q60 56.5 61 59.5M34.6 58 22 54M85.4 58 98 54" stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
  if(o==='cap')return `<path d="M21 51C21 17 99 17 99 51Q60 41 21 51Z" fill="#4D6596"/><path d="M60 21C53 30 51 40 51 46" stroke="#3B4F78" stroke-width="2.2" fill="none"/><circle cx="60" cy="20.5" r="3.6" fill="#3B4F78"/><path d="M70 47Q96 38 114 50Q93 55 70 51Z" fill="#3B4F78"/>`;
@@ -35,7 +36,7 @@ function costumeSvg(o){const K='#2B1E22';
  if(o==='bowtie')return `<path d="M60 103 45 96v15Z" fill="#D0283A"/><path d="M60 103 75 96v15Z" fill="#D0283A"/><circle cx="50" cy="101" r="1.3" fill="#fff"/><circle cx="49" cy="106" r="1.3" fill="#fff"/><circle cx="70" cy="101" r="1.3" fill="#fff"/><circle cx="71" cy="106" r="1.3" fill="#fff"/><circle cx="60" cy="103" r="3.6" fill="#A51F30"/>`;
  return ''}
 function mascot(mood='happy',cls='',outfit){
- if(outfit===undefined){try{outfit=S.outfit||null}catch(e){outfit=null}}
+ if(outfit===undefined){try{outfit=S.outfit||(nyOn()?'nyA':null)}catch(e){outfit=null}}
  const D='#2B1A12',M='#5A2114',ey=mood==='sad'?63:61,px=mood==='think'?-2.5:mood==='sad'?0:1.4,py=mood==='think'?-3:mood==='sad'?2.2:1.4;
  const nub=(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="10.5" transform="rotate(${r} ${x} ${y})" fill="url(#cg-limb)"/>`;
  const arms=mood==='cheer'?nub(17,40,-35)+nub(103,40,35):mood==='think'?nub(16,78,22):nub(16,78,22)+nub(104,78,-22);
