@@ -19,3 +19,7 @@ function nySvg(o){
  if(o==='nyA'){let rh='';for(let i=0;i<7;i++){const x=27+i*11;rh+=`<path d="M${x} 39.6l3.9 3.9-3.9 3.9-3.9-3.9Z" fill="${i%2?'#F0A23B':'#B3122E'}"/>`}
   return `<path d="M23 46C20 12 100 12 97 46Z" fill="#B3122E"/><path d="M41 43C38 31 44 21 52 16.5M60 43V14.5M79 43C82 31 76 21 68 16.5" stroke="#8C0E24" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/><path d="M33 33C35 25 42 19.5 50 17.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".22"/><rect x="19" y="36" width="82" height="15" rx="7.5" fill="#F7F1E8" stroke="#D3C4B4" stroke-width="1.2"/>${rh}<circle cx="60" cy="12" r="8.6" fill="#F7F1E8" stroke="#D3C4B4" stroke-width="1.2"/><path d="M55.5 9.5l3 2M61 6.8l1.4 3M64.5 13l-2.6 1.6" stroke="#D3C4B4" stroke-width="1.1" stroke-linecap="round"/>`}
  return ''}
+/* Снег по всему экрану (поверх вкладок, под уроком, играми и шторками) */
+function nyScreen(){let el=document.getElementById('ny-screen');
+ if(!nyOn()){el&&el.remove();return}
+ if(!el){el=document.createElement('div');el.id='ny-screen';el.setAttribute('aria-hidden','true');document.body.appendChild(el)}}

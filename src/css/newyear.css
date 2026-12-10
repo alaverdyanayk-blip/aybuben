@@ -10,3 +10,14 @@
 @media (prefers-reduced-motion:reduce){.hero.ny .ny-snow::before,.hero.ny .ny-snow::after{animation:none}}
 /* a: снежная шапка на верхнем крае карточки */
 .hero.ny .ny-cap{position:absolute;top:-7px;left:10px;right:10px;width:calc(100% - 20px);height:20px;pointer-events:none;filter:drop-shadow(0 2px 1.5px rgb(0 0 0/.16))}
+/* снег по всему экрану: редкие снежинки с лёгкой серо-голубой каймой, чтобы были видны и на светлом фоне */
+#ny-screen{position:fixed;inset:0;z-index:26;pointer-events:none;overflow:hidden}
+#ny-screen::before,#ny-screen::after{content:"";position:absolute;inset:0}
+#ny-screen::before{opacity:.9;background-size:230px 260px;animation:ny-fall-s 18s linear infinite;
+  background-image:radial-gradient(circle at 14% 12%,#fff 2.2px,rgb(150 170 200/.55) 3px,transparent 3.6px),radial-gradient(circle at 58% 6%,#fff 1.8px,rgb(150 170 200/.5) 2.6px,transparent 3.2px),radial-gradient(circle at 86% 38%,#fff 2.6px,rgb(150 170 200/.55) 3.4px,transparent 4px),radial-gradient(circle at 34% 58%,#fff 1.8px,rgb(150 170 200/.5) 2.6px,transparent 3.2px),radial-gradient(circle at 70% 78%,#fff 2.2px,rgb(150 170 200/.55) 3px,transparent 3.6px),radial-gradient(circle at 6% 86%,#fff 1.6px,rgb(150 170 200/.5) 2.4px,transparent 3px)}
+#ny-screen::after{opacity:.6;background-size:170px 190px;animation:ny-fall-s2 26s linear infinite;
+  background-image:radial-gradient(circle at 24% 26%,#fff 1.4px,rgb(150 170 200/.45) 2.1px,transparent 2.6px),radial-gradient(circle at 76% 14%,#fff 1.2px,rgb(150 170 200/.45) 1.9px,transparent 2.4px),radial-gradient(circle at 48% 70%,#fff 1.4px,rgb(150 170 200/.45) 2.1px,transparent 2.6px),radial-gradient(circle at 90% 62%,#fff 1.2px,rgb(150 170 200/.45) 1.9px,transparent 2.4px)}
+@keyframes ny-fall-s{to{background-position:30px 260px}}
+@keyframes ny-fall-s2{to{background-position:-20px 190px}}
+@media (prefers-reduced-motion:reduce){#ny-screen::before,#ny-screen::after{animation:none}}
+body.locked #ny-screen,body.locked .hero.ny .ny-snow{display:none}

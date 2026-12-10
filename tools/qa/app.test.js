@@ -218,11 +218,12 @@ test('новогоднее оформление: снег на главной и
   if(!nySeason()){__fresh({xp:30,done:{ab1a:1}});location.hash='learn';route();e(!document.querySelector('.hero.ny'),'после 14 января оформление осталось');return out}
   __fresh({xp:30,done:{ab1a:1}});location.hash='learn';route();
   e(document.querySelector('.hero.ny .ny-snow')&&document.querySelector('.hero.ny .ny-cap'),'нет снега на главной');
+  e(document.getElementById('ny-screen'),'нет снега по всему экрану');
   e(/#B3122E/.test($('#ciro').innerHTML)&&!/cg-leaf/.test($('#ciro').innerHTML),'у Циро нет шапки (или торчит листик)');
   e(/#B3122E/.test($('#logo').innerHTML),'нет шапки на значке в шапке');
   S.outfit='crown';route();e(!/#B3122E/.test($('#ciro').innerHTML),'шапка поверх своего наряда');S.outfit=null;
   location.hash='profile';route();const sw=document.getElementById('sw-ny');e(sw&&sw.getAttribute('aria-checked')==='true','нет выключателя в профиле');
-  if(sw){sw.click();e(S.nyOff===true,'выключатель не сохранил');location.hash='learn';route();e(!document.querySelector('.hero.ny')&&!/#B3122E/.test($('#ciro').innerHTML),'выключено, а снег или шапка остались')}
+  if(sw){sw.click();e(S.nyOff===true,'выключатель не сохранил');location.hash='learn';route();e(!document.querySelector('.hero.ny')&&!document.getElementById('ny-screen')&&!/#B3122E/.test($('#ciro').innerHTML),'выключено, а снег или шапка остались')}
   return out});
 test('прогресс для напоминаний (progressInfo) и обычный час',()=>{const out=[];__fresh({hrs:{20:1}});LESSONS.slice(0,3).forEach(l=>S.done[l.id]=1);const i=progressInfo();
   if(!i||i.d!==3||!(i.l>0)||typeof i.nx!=='string'||!i.nx)out.push('progressInfo: '+JSON.stringify(i));if(prefHour()!==20)out.push('prefHour='+prefHour());
