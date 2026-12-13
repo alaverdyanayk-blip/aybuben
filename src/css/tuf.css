@@ -609,3 +609,51 @@ button.ach:active{transform:translateY(2px)}
 .nl-line mark{background:none;color:var(--accent);font-weight:800}
 .nl-line .spk{margin-left:6px;vertical-align:middle}
 @media (max-width:360px){.nl-gl{font-size:100px}.nl-gl small{font-size:70px}.nl-top .mascot{width:92px;height:92px}}
+
+/* Конец урока: праздник → огонёк → цель дня (макет 13.12) */
+.end[hidden]{display:none}
+.end1{gap:14px;padding-top:6px}
+.end1 .glow{width:230px;height:230px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,var(--glow-a) 0%,var(--glow-b) 45%,transparent 70%)}
+.end1 .glow .mascot{width:190px;height:190px}
+.end1 h2,.end2 h2{font-size:30px;font-weight:800;line-height:1.15}
+.end-sub{margin:-4px 0 0;font-size:17px;line-height:1.45;color:var(--muted);max-width:320px}
+.end-lets{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:6px}
+.end-lets span{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;background:radial-gradient(120% 90% at 30% 15%,var(--tile-a),var(--tile-b));box-shadow:0 4px 0 var(--tile-edge);font-family:var(--f-display);font-weight:800;font-size:36px;color:var(--glyph)}
+.end-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px}
+.ec{min-height:40px;padding:0 14px;border-radius:99px;background:var(--surface);box-shadow:0 3px 0 var(--say-edge);display:inline-flex;align-items:center;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.ec.xp{color:var(--accent)}.ec.ok{color:var(--good)}.ec.tm{color:var(--muted)}
+.end2{gap:12px;padding-top:30px}
+.end2 .fire{position:relative;width:150px;height:180px;color:var(--apri)}
+.end2 .fire svg{width:150px;height:180px}
+.end2 .fire b{position:absolute;left:0;right:0;bottom:18px;font-size:58px;font-weight:800;line-height:1;color:#6E1424;font-variant-numeric:tabular-nums}
+.wk{display:flex;gap:8px;background:var(--surface);border-radius:22px;box-shadow:0 4px 0 var(--say-edge);padding:16px 14px 12px;margin-top:10px}
+.wk span{display:flex;flex-direction:column;align-items:center;gap:6px}
+.wk i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--sunk);color:var(--apri)}
+.wk .i{width:18px;height:18px}
+.wk .on i{background:var(--apri-soft)}
+.wk .fz i{background:color-mix(in srgb,var(--b3) 18%,var(--surface));color:var(--b3)}
+.wk .t i{background:var(--apri);color:var(--apri-hi);box-shadow:0 3px 0 var(--apri-deep)}
+.wk .t i .i{color:#FFE3A6}
+.wk small{font-size:13px;font-weight:600;color:var(--muted)}.wk .t small{font-weight:800;color:var(--ink)}
+.ask-nt{width:100%;display:flex;flex-direction:column;gap:14px;margin-top:8px;text-align:left}
+.an-say{display:flex;align-items:center;gap:10px}
+.an-say .mascot{width:58px;height:58px;flex:none}
+.end .an-say .mascot{width:58px;height:58px}
+.an-say p{margin:0;background:var(--apri-soft);border-radius:18px;padding:10px 14px;font-size:15px;line-height:1.4;font-weight:600}
+.ask-nt .btns.two{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.btn.brand{background:var(--brand);color:var(--on-brand);box-shadow:0 var(--edge) 0 var(--brand-deep)}
+.l-foot.hide{display:none}
+.end3{align-items:stretch;text-align:left;padding-top:24px;max-width:460px}
+.end .end3 .mascot,.end3 .nl-top .mascot{width:116px;height:116px}
+.end3 .nl-say h2{font-size:19px;color:var(--ink);animation:none}
+.eg-cards{display:flex;flex-direction:column;gap:14px;margin-top:10px}
+.eg-cards button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:76px;border:0;border-radius:20px;padding:14px 18px;text-align:left;background:var(--surface);color:var(--ink);box-shadow:0 5px 0 var(--say-edge);font:inherit}
+.eg-cards b{display:block;font-size:20px;font-weight:800}
+.eg-cards small{display:block;font-size:15px;margin-top:2px;color:var(--muted)}
+.eg-cards i{display:none}
+.eg-cards button[aria-pressed="true"]{background:var(--brand);color:var(--on-brand);box-shadow:0 5px 0 var(--brand-deep)}
+.eg-cards button[aria-pressed="true"] small{color:color-mix(in srgb,var(--on-brand) 82%,var(--brand))}
+.eg-cards button[aria-pressed="true"] i{display:block;line-height:0}
+.end-note{margin:4px 0 0;text-align:center;font-size:14px;color:var(--muted)}
+.ex:has(.nl)>.combo:empty{display:none}
+@media (max-height:760px){.nl{gap:10px}.nl-top .mascot{width:96px;height:96px}.nl-say{margin-bottom:18px}.nl-tile{padding:18px 18px 18px;gap:10px}.nl-gl{font-size:100px}.nl-gl small{font-size:70px}.nl-snd{font-size:24px}.nl-line{margin-top:4px}}

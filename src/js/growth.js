@@ -43,13 +43,16 @@ function wireNews(){const done=()=>{NEWS_CLOSED=true;const c=$('.news-card');c&&
 /* Циро спрашивает после урока. Пока человек не ответил — не больше трёх раз (S.ntAsk), третий раз предупреждает, что последний.
    Ещё один, последний шанс — когда серия дошла до 3 дней и есть что терять: тем, кто отказался или так и не ответил,
    но не тем, кто выключил напоминания сам (off). Вопрос и событие считаются один раз за урок, даже если экран итогов перерисовался. */
-function askNotif(){if(!TGW||!TGW.requestWriteAccess)return '';const n=S.notif,st=streakNow(),once=!LS||!LS.ntShown;let k=0,text='';
+function notifAsk(){if(!TGW||!TGW.requestWriteAccess)return null;const n=S.notif,st=streakNow(),once=!LS||!LS.ntShown;let k=0,text='';
   if(!n&&(S.ntAsk||0)<3){k=1;if(once){S.ntAsk=(S.ntAsk||0)+1;save()}
-    text='Можно я буду иногда напоминать о себе в Телеграме? Обещаю без спама — не чаще раза в день.'+(S.ntAsk>=3?' Больше спрашивать не буду 🙂':'')}
+    text='Напомню вам завтра в это же время? Не чаще раза в день, без спама.'+(S.ntAsk>=3?' Больше спрашивать не буду 🙂':'')}
   else if((!n||(!n.on&&!n.off))&&!(n&&n.ask2)&&st>=3){k=2;if(once){S.notif=Object.assign({on:false,freq:1,hour:null},n||{},{ask2:today()});save()}
-    text=`Серия уже ${st} ${plural(st,'день','дня','дней')} 🔥 Обидно будет её потерять. Давай я напомню в Телеграме, если забудешь? Не чаще раза в день.`}
-  if(!k)return '';if(once){track('nt_ask',k);if(LS)LS.ntShown=1}
-  return `<div class="bubble" id="ask-nt" data-ask="${k}" style="text-align:left"><p>${text}</p><div class="btns two"><button class="btn" data-nt="1">${k===2?'Да, напомни':'Да'}</button><button class="btn plain" data-nt="0">Не надо</button></div></div>`}
+    text=`Серия уже ${st} ${plural(st,'день','дня','дней')}. Обидно будет её потерять. Напомню в Телеграме, если забудете? Не чаще раза в день.`}
+  if(!k)return null;if(once){track('nt_ask',k);if(LS)LS.ntShown=1}
+  return {k,text}}
+/* Вопрос Циро на экране огонька (конец урока, макет 13.12) */
+function askNotif(){const a=notifAsk();if(!a)return '';
+  return `<div class="ask-nt" id="ask-nt" data-ask="${a.k}"><div class="an-say">${mascot('think','m-idle')}<p>${a.text}</p></div><div class="btns two"><button class="btn plain" data-nt="0">Не надо</button><button class="btn brand" data-nt="1">Да, напомни</button></div></div>`}
 function enableNotif(done){if(!TGW||!TGW.requestWriteAccess){done&&done(false);return}
   try{TGW.requestWriteAccess(ok=>{S.notif=Object.assign({hour:null,freq:1},S.notif||{},{on:!!ok});if(ok)delete S.notif.off;save();syncU(true,true);done&&done(!!ok)})}catch(e){done&&done(false)}}
 const NT_HOURS=[null,9,12,15,18,19,20,21];
@@ -57,11 +60,12 @@ function notifRow(){const n=S.notif||{},on=!!(TGW&&n.on),can=!!(TGW&&TGW.request
   return `<div class="toggle"><span>Напоминания в Телеграме<br><span class="note">${can?'Не чаще раза в день и только если вы ещё не занимались':'Работают, когда приложение открыто в Телеграме'}</span></span><button class="switch" role="switch" id="sw-nt" aria-checked="${on}" aria-label="Напоминания" ${can?'':'disabled'}></button></div>
    ${on?`<div class="nt-opts"><div class="label">Во сколько</div><div class="chips" style="justify-content:flex-start">${NT_HOURS.map(h=>`<button class="chip2" data-nh="${h==null?'':h}" aria-pressed="${(n.hour??null)===h}">${h==null?'Когда обычно занимаюсь':h+':00'}</button>`).join('')}</div>
    <div class="label">Как часто</div><div class="chips" style="justify-content:flex-start">${[[1,'Каждый день'],[3,'Раз в 3 дня']].map(([v,t])=>`<button class="chip2" data-nf="${v}" aria-pressed="${(n.freq||1)===v}">${t}</button>`).join('')}</div></div>`:''}`}
+function ntDone(box,t){if(box)box.innerHTML=`<div class="an-say">${mascot('happy','m-idle')}<p>${t}</p></div>`;if(window.onNtDone)onNtDone()}
 function wireGrowth(){
   document.querySelectorAll('[data-invite]').forEach(b=>b.onclick=()=>invite(b));
   document.querySelectorAll('[data-nt]').forEach(b=>b.onclick=()=>{const box=$('#ask-nt'),k=box?box.dataset.ask:'1';
-    if(b.dataset.nt==='1')enableNotif(ok=>{track(ok?'nt_yes':'nt_no',k);if(box)box.innerHTML=ok?'<p>Договорились! Выключить можно в профиле или кнопкой под сообщением.</p>':'<p>Хорошо, не буду. Если передумаете — включите в профиле.</p>'});
-    else{track('nt_no',k);S.notif=Object.assign({freq:1,hour:null},S.notif||{},{on:false});save();syncU(true,true);if(box)box.innerHTML='<p>Хорошо, не буду. Если передумаете — включите в профиле.</p>'}});
+    if(b.dataset.nt==='1')enableNotif(ok=>{track(ok?'nt_yes':'nt_no',k);ntDone(box,ok?'Договорились! Выключить можно в профиле или кнопкой под сообщением.':'Хорошо, не буду. Если передумаете, включите в профиле.')});
+    else{track('nt_no',k);S.notif=Object.assign({freq:1,hour:null},S.notif||{},{on:false});save();syncU(true,true);ntDone(box,'Хорошо, не буду. Если передумаете, включите в профиле.')}});
   /* выключил сам — больше не предлагаем */
   const sw=$('#sw-nt');if(sw)sw.onclick=()=>{if(S.notif&&S.notif.on){S.notif.on=false;S.notif.off=1;save();syncU(true,true);renderProfile()}else enableNotif(()=>renderProfile())};
   document.querySelectorAll('[data-nh]').forEach(b=>b.onclick=()=>{S.notif.hour=b.dataset.nh===''?null:+b.dataset.nh;save();syncU(true,true);renderProfile()});

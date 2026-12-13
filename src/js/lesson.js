@@ -62,7 +62,7 @@ function shortTip(l){if(l===LETTERS[0])return 'С неё начинается а
 function letterLine(l,ex){
   if(l===LETTERS[0])return `Название буквы «${esc(l.nm)}». От «айб» и «бен» и пошло слово «Айбубен».`;
   const nm=`Название «${esc(l.nm)}»`,w=ex.ex;
-  if(w)return `${nm}. Пример: <span class="arm">${hl(w.a,l.k)}</span> ${esc(w.m)}${spk(w.a,'sm')}`;
+  if(w)return `${nm}. Пример: <span class="arm">${hl(w.a,l.k)}</span> (${esc(w.m)})${spk(w.a,'sm')}`;
   if(ex.syl&&ex.syl.length)return `${nm}. Слоги: <span class="arm">${ex.syl.slice(0,3).join(', ')}</span>`;
   return nm+'.'}
 function renderLetterCard(l,box,ex={}){const first=l===LETTERS[0],tip=shortTip(l),snd=letterSnd(l);
@@ -147,6 +147,9 @@ function feedback(ok,detail){
   foot(`<div class="fb">${mascot(ok?(hot?'cheer':'happy'):'sad',ok?'m-jump':'m-shake')}<div style="min-width:0"><div class="t">${title}</div>${ok?'':`<div class="ciro-line">${pick(OOPS)}</div>`}<div class="d">${detail||''}</div></div></div><button class="btn ${ok?'good':'bad'}" id="nxt">Дальше</button>`);
   tapNext($('#nxt'),()=>next());$('#nxt').focus();
 }
+/* Конец урока тремя короткими экранами (макет Дизайнера 13.12):
+   1) праздник (всегда), 2) огонёк серии (первый урок за день или когда пора спросить про напоминания), 3) цель дня (только после самого первого урока).
+   Все экраны кладутся сразу, видимый один; кнопка внизу листает их, на последнем закрывает урок. */
 function finishLesson(){
   LS.state='end';const prac=LS.practice,perfect=LS.mistakes===0;dqAdd('l');
   const xp=prac?5:10+(perfect?5:0);
@@ -154,30 +157,58 @@ function finishLesson(){
   if(prac)track('practice');else if(PL)track('phrase',PL.id+'-'+PL.n);else{track('lesson',lref(LS.lesson));if(!S.done[LS.lesson.id])track('lesson_first',lref(LS.lesson))}
   const firstEver=!prac&&!PL&&!LS.lesson.place&&!Object.keys(S.done).length;   // первый урок: здесь спрашиваем цель дня
   if(prac){S.hearts=Math.min(MAXH,hearts()+1)}else if(PL){const r=S.phr[PL.id]=S.phr[PL.id]||{},k='l'+PL.n;phFirst=!r[k];r[k]=(r[k]||0)+1;if(perfect)S.perfect++}else{S.done[LS.lesson.id]=(S.done[LS.lesson.id]||0)+1;if(perfect)S.perfect++}
+  const dayFirst=S.lastDay!==today();
   const goalBefore=todayXP()>=S.goal,lvBefore=level();addXP(xp);const goalNow=!goalBefore&&todayXP()>=S.goal;
   const newA=checkAch();save();
   const secs=Math.round((Date.now()-LS.start)/1000),acc=Math.round(LS.total/(LS.total+LS.mistakes)*100);
   $('#lprog').style.width='100%';
   const line=pick(prac?ENDLINE.prac:perfect?ENDLINE.perfect:LS.mistakes<=2?ENDLINE.good:ENDLINE.hard);
   if(!prac){S.hrs=S.hrs||{};const hh=new Date().getHours();S.hrs[hh]=(S.hrs[hh]||0)+1}
+  const ask=!prac?askNotif():'';
+  const fire=dayFirst||!!ask;
   const mile=streakMile()+(FRZ.got?`<div class="unlock mile frz"><b>${IC.frost} Новая заморозка серии!</b><p style="margin:0">Если пропустишь день, огонёк не погаснет. Сейчас заморозок: ${frzLeft()} из ${FRZ_MAX}.</p></div>`:'');FRZ.got=0;if(!prac&&S.refBy&&!S.refClaimed)refClaim();save();syncU();
-  $('#ex').innerHTML=`<div class="end"><span id="end-ciro">${mascot('cheer','m-jump')}</span><h2>${prac?'Тренировка окончена':perfect?'Урок без ошибок!':'Урок пройден!'}</h2>
-   <div class="bubble">${line}${goalNow?`<p style="margin-top:6px;font-weight:700">Цель дня выполнена! Огонёк: ${streakNow()} ${plural(streakNow(),'день','дня','дней')}.</p>`:''}</div>
-   ${firstEver?`<div class="end-goal"><b>Сколько заниматься в день?</b><div class="eg-row" role="group" aria-label="Цель дня">${[[10,'1 урок'],[20,'2 урока'],[30,'3 урока']].map(([v,t])=>`<button data-eg="${v}" aria-pressed="${S.goal===v}">${t}</button>`).join('')}</div><small>Можно поменять в профиле</small></div>`:''}
-   ${mile}${levelUps(lvBefore)}${PL&&PL.n===2&&phFirst?costumeUnlock(PL.id):''}
-   <div class="tiles3"><div class="stat" style="--c:var(--gold-deep)"><div class="h">XP</div><div class="v">+${xp}</div></div><div class="stat" style="--c:var(--good)"><div class="h">Точность</div><div class="v">${acc}%</div></div><div class="stat" style="--c:var(--b3)"><div class="h">Время</div><div class="v">${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</div></div></div>
-   ${learnedHtml(prac)}
-   ${newA.length?`<div><p style="margin:0 0 8px;font-weight:700">Новое достижение</p><div class="achv-new">${newA.map(a=>`<button class="chip ach-sh" data-ach="${a.id}">${IC[a.ic]} ${esc(a.t)} <u>Поделиться</u></button>`).join('')}</div></div>`:''}${!prac?askNotif():''}${!prac&&!PL?inviteNudge():''}</div>`;
-  $('#lfoot').className='l-foot';foot(`<span></span><button class="btn" id="nxt">Продолжить</button>`);tapNext($('#nxt'),closeLesson);$('#nxt').focus();
+  const lets=[...new Set(LS.all.filter(x=>x.type==='letter').map(x=>x.l))],nKnow=learnedSet().size;
+  const title=firstEver?'Первый урок пройден!':prac?'Тренировка окончена':perfect?'Урок без ошибок!':'Урок пройден!';
+  const sub=lets.length&&!prac?`Вы уже читаете ${nKnow} ${plural(nKnow,'армянскую букву','армянские буквы','армянских букв')}`:'';
+  const tm=secs<60?`${secs} сек`:`${Math.round(secs/60)} мин`;
+  const st=streakNow();
+  const s1=`<section class="end end1" data-stage="1"><div class="glow"><span id="end-ciro">${mascot('cheer','m-jump')}</span></div><h2>${title}</h2>
+   ${sub?`<p class="end-sub">${sub}</p>`:`<div class="bubble">${line}</div>`}
+   ${lets.length?`<div class="end-lets">${lets.map(l=>`<span>${l.U}</span>`).join('')}</div>`:''}
+   <div class="end-chips"><span class="ec xp">+${xp} XP</span><span class="ec ok">${perfect?'без ошибок':`точность ${acc}%`}</span><span class="ec tm">${tm}</span></div>
+   ${goalNow&&!fire?`<p class="end-sub">Цель дня выполнена!</p>`:''}
+   ${fire?'':mile}${levelUps(lvBefore)}${PL&&PL.n===2&&phFirst?costumeUnlock(PL.id):''}
+   ${learnedHtml(prac,true)}
+   ${newA.length?`<div><p style="margin:0 0 8px;font-weight:700">Новое достижение</p><div class="achv-new">${newA.map(a=>`<button class="chip ach-sh" data-ach="${a.id}">${IC[a.ic]} ${esc(a.t)} <u>Поделиться</u></button>`).join('')}</div></div>`:''}${!prac&&!PL&&!firstEver?inviteNudge():''}</section>`;
+  const wk=weekRow();
+  const s2=fire?`<section class="end end2" data-stage="2" hidden><div class="fire"><svg viewBox="0 0 40 48" aria-hidden="true"><path d="M20 2c3 9 14 14 14 28a14 14 0 01-28 0c0-7 4-11 7-14 0 5 2 8 5 9-2-9 0-16 2-23z" fill="var(--apri)"/><path d="M20 22c2 5 7 8 7 15a7 7 0 01-14 0c0-4 3-6 4-8 1 3 2 4 3 4-1-4-1-8 0-11z" fill="#FFD27A"/></svg><b>${st}</b></div><h2>${plural(st,'день','дня','дней')} подряд!</h2>
+   <p class="end-sub">${st<=1?'Огонёк зажёгся. Загляните завтра, и он станет больше.':goalNow?'Цель дня выполнена! Загляните завтра, чтобы огонёк не погас.':'Загляните завтра, чтобы огонёк не погас.'}</p>
+   ${wk}${mile}${ask}${!prac&&!PL&&firstEver?inviteNudge():''}</section>`:'';
+  const s3=firstEver?`<section class="end end3" data-stage="3" hidden><div class="nl-top">${mascot('think','m-idle')}<div class="nl-say"><h2>Сколько уроков в день будем проходить?</h2></div></div>
+   <div class="eg-cards" role="group" aria-label="Цель дня">${[[10,'1 урок','спокойно, около 5 минут'],[20,'2 урока','обычно, около 10 минут'],[30,'3 урока','всерьёз, около 15 минут']].map(([v,t,d])=>`<button data-eg="${v}" aria-pressed="${S.goal===v}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true"><svg viewBox="0 0 26 26" width="26" height="26"><circle cx="13" cy="13" r="12" fill="var(--apri)"/><path d="M7.5 13.5l3.5 3.5 7.5-8" stroke="var(--apri-ink)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>`).join('')}</div>
+   <p class="end-note">Можно поменять в профиле в любой момент</p></section>`:'';
+  $('#ex').innerHTML=s1+s2+s3;
+  const stages=[...document.querySelectorAll('#ex [data-stage]')];let cur=0;
+  const btn=()=>{const last=cur===stages.length-1,asking=stages[cur].querySelector('#ask-nt [data-nt]');
+    $('#lfoot').className='l-foot';
+    if(asking){foot('');$('#lfoot').classList.add('hide')}
+    else{foot(`<span></span><button class="btn" id="nxt">${last?(firstEver?'Готово':'Продолжить'):'Дальше'}</button>`);tapNext($('#nxt'),last?closeLesson:go);$('#nxt').focus()}};
+  const go=()=>{stages[cur].hidden=true;cur++;stages[cur].hidden=false;$('.l-body').scrollTop=0;btn()};
+  window.onNtDone=()=>{if(LS&&LS.state==='end'&&stages[cur]&&stages[cur].contains($('#ask-nt')))btn()};
+  btn();
   document.querySelectorAll('[data-eg]').forEach(b=>b.onclick=()=>{S.goal=+b.dataset.eg;save();document.querySelectorAll('[data-eg]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   wireWear('#end-ciro');wireGrowth();document.querySelectorAll('.ach-sh').forEach(b=>b.onclick=()=>achShare(b.dataset.ach));sWin();confetti();
 }
+/* Неделя пн–вс для экрана огонька: дни с занятиями горят, сегодня — абрикосовый кружок */
+function weekRow(){const t=new Date(),dw=(t.getDay()+6)%7,fd=new Set(S.frzDays||[]),wd=['пн','вт','ср','чт','пт','сб','вс'];
+  return `<div class="wk" role="img" aria-label="Неделя занятий">${wd.map((n,i)=>{const d=new Date(t);d.setDate(t.getDate()-dw+i);const k=dstr(d),on=(S.daily[k]||0)>0,fz=fd.has(k),tt=i===dw;
+    return `<span class="${tt?'t':on?'on':fz?'fz':''}"><i>${tt||on?IC.flame:fz?IC.frost:''}</i><small>${n}</small></span>`}).join('')}</div>`}
 /* Итог урока: какие буквы и слова встретились (со звуком) и сколько ошибок вернётся в повторение */
-function learnedHtml(prac){const lets=[...new Set(LS.all.filter(x=>x.type==='letter').map(x=>x.l))],seen=new Set(),ws=[];
+function learnedHtml(prac,noLets){const lets=[...new Set(LS.all.filter(x=>x.type==='letter').map(x=>x.l))],seen=new Set(),ws=[];
   LS.all.forEach(x=>{const k=x.item;if(!k||k[0]==='#'||seen.has(k))return;const w=WORDS.find(v=>v.a===k);if(w){seen.add(k);ws.push(w)}});
-  const wr=LS.wrong.size,show=ws.slice(0,6);if(!lets.length&&!show.length)return '';
+  const wr=LS.wrong.size,show=ws.slice(0,6);const had=lets.length>0;if(noLets)lets.length=0;if(!lets.length&&!show.length)return '';
   const cnt=[lets.length?`${lets.length} ${plural(lets.length,'буква','буквы','букв')}`:'',show.length?`${show.length} ${plural(show.length,'слово','слова','слов')}`:''].filter(Boolean).join(' · ');
-  return `<section class="learned"><div class="ln-h"><b>${prac?'Повторили':lets.length?'Вы научились читать':'Слова урока'}</b><span>${cnt}</span></div>
+  return `<section class="learned"><div class="ln-h"><b>${prac?'Повторили':had?'Вы научились читать':'Слова урока'}</b><span>${cnt}</span></div>
    ${lets.length?`<div class="ln-l">${lets.map(l=>`<span class="arm">${l.U}</span>`).join('')}</div>`:''}
    ${show.map(w=>`<div class="ln-w"><div><span class="arm">${esc(w.a)}</span><span>«${esc(w.r)}» — ${esc(w.m)}</span></div>${spk(w.a,'sm')}</div>`).join('')}</section>
    ${wr?`<div class="ln-next"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Где были ошибки (${wr}), повторим в ближайших уроках и тренировке.</span></div>`:''}`}
