@@ -43,10 +43,6 @@
 .ph-n{grid-column:1/-1;font-size:12.5px;color:var(--pct);font-weight:600}
 @media (max-width:520px){.ph-intro{grid-template-columns:1fr}.ph-prog{flex-direction:row;gap:8px;justify-content:center}.ph-head{gap:10px;padding:12px}.ph-art,.ph-art .mascot{width:96px;height:96px}.ph-ht h2{font-size:22px}
  .ph-row{grid-template-columns:1fr}.ph-m{grid-column:1;grid-row:auto}}
-
-
-
-
 /* диалог в уроке */
 .dlg{display:flex;align-items:flex-start;gap:12px}
 .dlg .mascot{flex:none;width:92px;height:92px}
@@ -56,7 +52,6 @@
 .dlg .dr{color:var(--muted);font-size:13.5px}.dlg .dm{font-weight:600;font-size:14.5px}
 .opt .or{display:block;margin-top:3px;font-family:var(--f-body);font-size:12.5px;font-weight:500;color:var(--muted);line-height:1.3}
 .opts.one{grid-template-columns:1fr;gap:8px}.opts.one .opt{font-size:20px;text-align:left;padding:12px 14px 11px 34px;min-height:0}.opts.one .opt .k{top:50%;left:12px;margin-top:-8px;font-size:12px}
-
 .wr-col{display:flex;flex-direction:column;gap:8px;min-width:0}
 .wr-cat{border:1.5px solid var(--line);border-radius:16px;background:var(--bg)}
 .wr-cat summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:11px 14px;font-size:15px}
@@ -72,10 +67,6 @@
 .fold summary::after{content:"";width:9px;height:9px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);margin:-4px 2px 0 4px;transition:transform .15s}
 .fold[open] summary::after{transform:rotate(-135deg);margin-top:4px}
 .nt-opts{--c:var(--accent);display:flex;flex-direction:column;gap:8px;padding:2px 0 10px}.switch:disabled{opacity:.45;cursor:default}
-.path-sub{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;max-width:330px;background:var(--bg);padding:10px 14px;border-radius:18px;border:1.5px dashed color-mix(in srgb,var(--band) 55%,var(--line))}
-.path-sub .ps-k{font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:var(--band)}
-.path-sub b{font-size:17px}.path-sub .ps-l{font-size:15px;color:var(--muted);letter-spacing:.06em}
-
 .teach .rp{color:var(--ink);font-size:15px}
 .rc{display:flex;flex-direction:column;gap:7px;border-left:4px solid var(--accent);padding:2px 0 2px 12px}
 .rc h5{margin:0;font-family:var(--f-body);font-size:15.5px;font-weight:800;line-height:1.35}
@@ -96,7 +87,6 @@
 .sg .e{font-family:var(--f-arm);font-size:16px;margin-top:2px}
 .teach td .a{font-size:16px}
 @media (max-width:389px){.top-in{gap:8px 10px}.brand{font-size:22px}.brand .mascot{width:30px;height:30px}.hud{gap:4px}.hud .pill{padding:4px 7px}.hud .gtxt{display:none}}
-.syls{display:flex;flex-wrap:wrap;gap:8px}
 .syl{display:flex;flex-direction:column;align-items:center;min-width:56px;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface)}
 .syl b{font-size:24px;font-weight:600;color:var(--accent)}.syl small{color:var(--muted);font-size:13px}
 .rv-tag{display:inline-block;margin-bottom:6px;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}

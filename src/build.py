@@ -54,7 +54,6 @@ os.makedirs(os.path.join(root, 'build'), exist_ok=True)
 open(os.path.join(root, 'build', 'aybuben.html'), 'w', encoding='utf-8').write(html)
 
 # 2. Версия для Телеграма: шрифты берутся из папки fonts/, а не с Google Fonts
-import re
 tg = re.sub(r'<link [^>]*fonts\.(googleapis|gstatic)\.com[^>]*>\n', '', html)
 assert 'fonts.googleapis' not in tg
 tg = tg.replace('<style>\n', '<link rel="preload" href="fonts/golos-text-cyrillic.woff2" as="font" type="font/woff2" crossorigin>\n'

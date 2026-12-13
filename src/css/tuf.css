@@ -29,7 +29,6 @@
   --good:#6CC79C;--good-deep:#3E9A6E;--good-soft:#1F3A2D;
   --b0:#CF4D64;--b1:#C96A2E;--b2:#3E8A68;--b3:#5873A6;
   --shadow-float:0 2px 0 var(--line),0 18px 30px -14px rgb(0 0 0/.7)}
-
 /* общие вещи */
 .btn{border-radius:16px;padding:14px 22px;font-size:16px;letter-spacing:0;text-transform:none;min-height:52px;
   background:linear-gradient(var(--apri-hi),var(--apri));color:var(--apri-ink);box-shadow:0 var(--edge) 0 var(--apri-deep)}
@@ -41,17 +40,15 @@
 .btn.sm{font-size:14px;padding:8px 14px;min-height:44px}
 .btns .btn{font-size:14.5px}
 button:focus-visible{outline-color:var(--brand)}
-.tile2 .lbl,.band .k,.ex-word .lbl,.combo,.stat .h,.teach th,.start-tag,.path-sub .ps-k{text-transform:none;letter-spacing:0}
-.tile2,.box,.card,.abc-head{border:0;box-shadow:0 4px 0 var(--line)}
+.tile2 .lbl,.band .k,.ex-word .lbl,.combo,.stat .h,.teach th{text-transform:none;letter-spacing:0}
+.tile2,.box,.card{border:0;box-shadow:0 4px 0 var(--line)}
 .bubble{border:0;box-shadow:0 3px 0 var(--line)}
 .bubble::before{border:0;box-shadow:none}
-
 /* шапка */
 .top{border-bottom:0}
 .brand b span{color:var(--b0)}
 .pill{border:0;border-radius:99px;padding:6px 12px;box-shadow:0 1px 0 var(--line),0 8px 14px -10px rgb(110 20 36/.4)}
 .pill.flame{color:var(--accent)}
-
 /* меню: на телефоне — «плавающая» панель */
 .tabs button[aria-selected="true"]{background:var(--brand);border-color:transparent;color:var(--on-brand)}
 .tabs button[aria-selected="true"] svg{color:inherit}
@@ -63,9 +60,7 @@ button:focus-visible{outline-color:var(--brand)}
   .tabs button[aria-selected="true"]{flex:1 1 auto;padding:0 14px}
   .tabs button[aria-selected="true"] span:last-child{position:static;width:auto;height:auto;clip-path:none}
   body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-  
 }
-
 /* главная: гранатовая карточка */
 .home{gap:16px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) 124px;grid-template-areas:"t c" "g g" "a a";gap:14px 8px;align-items:start;overflow:visible;margin-top:22px;
@@ -91,7 +86,6 @@ button:focus-visible{outline-color:var(--brand)}
 .hero .cta{grid-area:a;min-height:56px;font-size:16.5px;border-radius:16px}
 @media (max-width:560px){.hero{grid-template-columns:minmax(0,1fr) 112px;grid-template-areas:"t c" "g g" "a a";padding:18px}.hero-ciro .mascot{width:112px;height:112px}}
 @media (min-width:700px){.hero{grid-template-columns:minmax(0,1fr) 150px;padding:26px}.hero-ciro{margin-top:-60px}.hero-ciro .mascot{width:150px;height:150px}}
-
 /* три быстрые плитки */
 .quick{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
 .qc{display:flex;flex-direction:column;gap:1px;min-width:0;min-height:80px;text-align:left;font:inherit;color:inherit;background:var(--surface);border:0;border-radius:18px;
@@ -102,34 +96,20 @@ button.qc:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 .qc .w.arm{font-size:21px;font-weight:700}.qc .w.arm.sm{font-size:17px}.qc .w.arm.xs{font-size:13.5px}
 .qc .m{font-size:12px;line-height:1.3;color:var(--muted)}
 .fact{margin-top:30px;width:100%}
-
 /* дорожка */
 .units{display:flex;flex-direction:column;gap:30px;margin-top:26px}
 .band{border-radius:22px}
-.path-sub{border:0;background:var(--bg);padding:8px 14px}
-.path-sub .ps-k{font-size:12.5px;font-weight:600;color:var(--muted)}
-.path-sub b{font-size:19px;font-weight:800}
-.trail path{stroke:var(--stone);stroke-width:6;stroke-dasharray:0 14}
-.trail path.d{stroke:var(--brand)}
-.st-wrap{display:block;border-radius:50%}
 .stone{background:var(--sunk);color:var(--muted);box-shadow:0 6px 0 var(--stone)}
 .stone:active{box-shadow:0 2px 0 var(--stone)}
 .node.open .stone{background:radial-gradient(circle at 35% 25%,#FFD083,var(--apri) 62%);color:var(--apri-ink);box-shadow:0 6px 0 var(--apri-deep)}
 .node.done .stone{background:radial-gradient(circle at 35% 28%,#C2364F,#9C1F35 60%);color:#fff;box-shadow:0 6px 0 #6E1424}
 .node.done .stone::before{display:none}
-.node.cur .st-wrap{padding:8px 8px 13px;position:relative}
-.node.cur .st-wrap::before{content:"";position:absolute;inset:0 0 5px;border-radius:50%;background:conic-gradient(var(--apri) calc(var(--p,0)*1%),var(--stone) 0);
-  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px))}
 .node.cur .stone{width:88px;height:82px;font-size:34px;animation:none}
 .node.cur.done .stone,.node.cur.open .stone{animation:none}
 .node .lv{gap:2px;margin-top:2px}
 .node .lv b{width:13px;height:13px;border-radius:0;background:var(--stone);clip-path:polygon(50% 4%,63% 36%,97% 39%,71% 61%,79% 95%,50% 77%,21% 95%,29% 61%,3% 39%,37% 36%)}
 .node .lv b.on{background:var(--apri)}
 .node .cap{font-size:13px}
-.start-tag{top:-38px;border:0;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;padding:6px 12px;border-radius:12px}
-.start-tag::after{content:"";position:absolute;left:50%;bottom:-4px;width:10px;height:10px;margin-left:-5px;background:inherit;transform:rotate(45deg);border-radius:2px}
-.buddy{top:6px;width:76px;height:76px}.buddy .mascot{width:76px;height:76px}
-
 /* урок */
 .prog{background:var(--sunk)}
 .prog i{background:linear-gradient(90deg,var(--brand),#D9552F 70%,var(--apri));box-shadow:inset 0 3px 0 rgb(255 255 255/.3)}
@@ -192,7 +172,6 @@ button.qc:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 .theme-row{flex-wrap:wrap}
 .seg button{border:0;background:var(--sunk);font-size:14px}
 .seg button[aria-pressed="true"]{background:var(--brand);color:var(--on-brand)}
-
 /* остальные экраны: те же каменные карточки, без рамок и без капса */
 .dcard,.rule,.gcard,.phc,.ph-step,.ph-prog,.review{border:0;box-shadow:0 4px 0 var(--line)}
 .review>b,.ph-step .go,.dlg .who,.rv-tag,.label,.eq,.ph-ht .k{text-transform:none;letter-spacing:0}
@@ -214,15 +193,10 @@ button.qc:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 .bd span.hl{box-shadow:0 2px 0 var(--apri-deep);background:var(--apri-soft)}
 .end .unlock{border-radius:22px}
 .homefoot a{color:var(--accent)}
-
 /* приветствие новичка */
 .hero.welcome{grid-template-areas:"t c" "s s" "w w" "a a"}
-
 /* конец урока и новый уровень: короткий праздник */
 .end h2{animation:rise .35s .1s both}
-.end .stats .stat{animation:statin .4s cubic-bezier(.3,1.5,.5,1) both}
-.end .stats .stat:nth-child(1){animation-delay:.2s}.end .stats .stat:nth-child(2){animation-delay:.3s}.end .stats .stat:nth-child(3){animation-delay:.4s}
-@keyframes statin{from{opacity:0;transform:translateY(14px) scale(.9)}}
 .unlock{border-radius:22px;background:var(--apri-soft);box-shadow:0 4px 0 var(--apri-deep);animation:unlockin .5s .5s cubic-bezier(.3,1.5,.5,1) both}
 .unlock>b{font-size:19px;font-weight:800;color:var(--brand)}
 .unlock .unlock-item .mascot{animation:wig 1.2s .9s ease-in-out}
@@ -230,7 +204,6 @@ button.qc:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 @keyframes wig{0%,100%{transform:none}25%{transform:rotate(-8deg) scale(1.08)}60%{transform:rotate(7deg) scale(1.08)}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .unlock>b{color:var(--apri)}}
 :root[data-theme="dark"] .unlock>b{color:var(--apri)}
-
 /* плитка с буквой: ярче, буква гранатовая «вырезанная» (в тёмной — абрикосовая) */
 :root{--slab-a:#F2DED6;--slab-b:#E2C4B9;--slab-edge:#C9A497;--glyph:#8A1F33;--glyph-hi:#FFF4EF;--glyph-lo:#5A1220}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--slab-a:#6A4A4F;--slab-b:#4E3539;--slab-edge:#2E1F22;--glyph:#FFC778;--glyph-hi:rgb(255 255 255/.18);--glyph-lo:#2A1A1D}}
@@ -238,9 +211,7 @@ button.qc:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 .big.glyph,.ex .lc-hero{background:radial-gradient(120% 90% at 30% 15%,var(--slab-a),var(--slab-b));box-shadow:0 8px 0 var(--slab-edge),inset 0 2px 0 rgb(255 255 255/.25)}
 .big.glyph,.ex .lc-hero .gl{color:var(--glyph);text-shadow:0 2px 0 var(--glyph-hi),0 -1px 0 var(--glyph-lo)}
 .match.lt .mi{font-size:30px;min-height:64px}
-
 /* сила памяти по буквам */
-.mem-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .ms{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:8px 10px;border-radius:14px;background:var(--bg);font-size:12.5px;font-weight:600;color:var(--muted)}
 .ms b{font-size:22px;font-weight:800;line-height:1.2;color:var(--ink)}
 .ms.s3 b{color:var(--good)}.ms.s1 b{color:var(--brand)}
@@ -250,11 +221,6 @@ button.qc:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 .weak .arm{font-size:22px;font-weight:700;letter-spacing:.06em;color:var(--brand)}
 .mem-ok{margin:10px 0 0;color:var(--muted);font-size:14px}
 .at{position:relative}
-.at .str{display:flex;gap:3px;justify-content:center;margin-top:4px}
-.at .str i{width:12px;height:4px;border-radius:2px;background:var(--line)}
-.at.s1 .str i:nth-child(1){background:var(--brand)}
-.at.s2 .str i:nth-child(-n+2){background:var(--apri)}
-.at.s3 .str i{background:var(--good)}
 .at.s1{box-shadow:0 4px 0 var(--line),inset 0 0 0 2px color-mix(in srgb,var(--brand) 55%,transparent)}
 .at.learned::after{display:none}
 .at.learned{border-color:transparent;background:var(--surface);box-shadow:0 4px 0 var(--line)}
@@ -263,7 +229,6 @@ button.qc:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 :root[data-theme="dark"] .weak .arm{color:#FF8FA0}
 .snd-row,.nm-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .nm-row{color:var(--muted);font-size:14px}.nm-row .arm{color:var(--ink);font-weight:600}
-
 /* пропись */
 .tracer{display:flex;flex-direction:column;gap:10px}
 .tracer canvas{width:100%;height:clamp(220px,52vw,300px);border-radius:22px;background:var(--surface);box-shadow:0 5px 0 var(--line);touch-action:none;display:block}
@@ -274,7 +239,6 @@ button.qc:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 .tracer.ok .tr-msg{color:var(--good)}
 .tr-btns{display:flex;gap:8px}
 .tr-hint{margin:-6px 0 0;color:var(--muted);font-size:14.5px}
-
 /* Профиль: строка «Канал Циро» */
 a.box.ch-row{flex-direction:row;align-items:center;gap:12px;padding:12px 14px;text-decoration:none;color:var(--ink)}
 .ch-row>span:nth-child(2){min-width:0}
@@ -283,7 +247,6 @@ a.box.ch-row{flex-direction:row;align-items:center;gap:12px;padding:12px 14px;te
 .ch-go{margin-left:auto;font-size:26px;color:var(--muted);line-height:1}
 .ch-row:active{transform:scale(.985)}
 .news-card a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-
 /* Пропись: сколько штрихов и как вести */
 .tr-how{margin:0 0 8px;display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.35;color:var(--muted)}
 .tr-how.multi{color:var(--ink);background:var(--accent-soft);border-radius:12px;padding:8px 12px}
@@ -310,7 +273,6 @@ a.box.ch-row{flex-direction:row;align-items:center;gap:12px;padding:12px 14px;te
 /* Заморозка серии */
 button.pill{font:inherit;font-weight:800;cursor:pointer}
 .pill .fz{display:inline-flex;margin-left:-2px;color:var(--b3)}.pill .fz .i{width:13px;height:13px}
-.fzl{display:flex;align-items:center;gap:4px;margin-top:2px}.fzl .i{width:13px;height:13px;color:var(--b3)}
 .st-head{display:flex;align-items:center;gap:14px;font-weight:700;font-size:16px}
 .st-fl{display:flex;align-items:center;gap:4px;color:var(--accent);font-size:34px;font-weight:800}.st-fl .i{width:34px;height:34px}
 .st-days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px 6px}
@@ -340,15 +302,12 @@ button.ach:active{transform:translateY(2px)}
 .pl-steps .on{background:color-mix(in srgb,var(--good) 18%,var(--surface));color:var(--ink)}.pl-steps .on b{color:var(--good)}
 /* неполученные достижения: приглушён значок, текст остаётся читаемым */
 .ach:not(.on){opacity:1;background:transparent}.ach:not(.on) .ic{opacity:.55}.ach:not(.on) b{color:var(--muted)}
-.card .l.nw,.fzl{white-space:nowrap}
-.fzl{gap:3px}
 /* Второстепенная кнопка: своя подложка и рамка, чтобы не сливалась с карточкой ни в светлой, ни в тёмной теме */
 .btn.plain{background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--ink);border:1.5px solid color-mix(in srgb,var(--accent) 40%,var(--line));box-shadow:0 var(--edge) 0 color-mix(in srgb,var(--accent) 40%,var(--line))}
 .btn.plain:active:not(:disabled){box-shadow:0 1px 0 color-mix(in srgb,var(--accent) 40%,var(--line))}
 /* Карточка серии: огонёк и снежинка одного размера, друг под другом */
 .card.st-card{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:8px;align-items:center}
 .st-card .ic{display:flex;justify-content:center;width:22px}.st-card .ic .i{width:22px;height:22px}
-.st-card .l.nw{white-space:normal}
 .card .v small{font-size:15px;font-weight:700;color:var(--muted)}
 /* Карточки профиля: значок сверху, ниже число и подпись — у всех одинаково */
 .cards{align-items:stretch}
@@ -454,7 +413,6 @@ button.ach:active{transform:translateY(2px)}
 .st-tc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border-radius:22px;padding:14px 10px;background:var(--sunk);color:var(--muted)}
 .st-tc b{font-size:15px;color:var(--ink)}.st-tc em{font-style:normal;font-size:12.5px}.st-tc .mascot{width:96px;height:96px}
 .st-tc.on{color:#F1C9A8;background:linear-gradient(155deg,#5B2333,#3A1822 60%,#24121A);box-shadow:0 var(--edge) 0 #1A0C12}.st-tc.on b{color:#fff}.st-tc.on .arm{font-size:14px;color:#F6DCE2}
-.st-q{opacity:.5}.st-q .mascot{width:76px;height:76px}
 .st-lk{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:rgb(255 255 255/.16);display:grid;place-items:center;color:#fff}.st-lk svg{width:16px;height:16px}
 /* Справка: карта алфавита */
 .abc-map-h{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:22px;padding:12px 14px;box-shadow:0 var(--edge) 0 var(--line)}
@@ -471,7 +429,6 @@ button.ach:active{transform:translateY(2px)}
 .at.map.s2{color:var(--ink);box-shadow:0 3px 0 color-mix(in srgb,var(--good) 60%,var(--line))}.at.map.s2 .sd{color:var(--ink)}
 .at.map.s1{color:var(--apri-ink);box-shadow:0 3px 0 var(--apri-deep)}.at.map.s1 .sd{color:var(--apri-ink)}
 .at.map.s0 .gl{color:var(--muted);opacity:1}.at.map::after{display:none}
-
 /* Истории: рассказ по-армянски */
 .st-lang{display:flex;gap:4px;background:var(--sunk);padding:4px;border-radius:14px;width:fit-content}
 .st-lang button{border:0;border-radius:11px;padding:7px 16px;background:transparent;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
@@ -486,9 +443,6 @@ button.ach:active{transform:translateY(2px)}
 .gamefoot .btn{min-width:0}
 @media (max-width:380px){.pf-btn{gap:7px;padding:10px 8px}.pf-bi,.pf-bi .mascot{width:38px;height:38px}.pf-bi.star{border-radius:11px}.pf-bi.star .i{width:20px;height:20px}.pf-btn b{font-size:14px}}
 @media (max-width:340px){.pf-btn{flex-direction:column;align-items:flex-start;gap:6px;padding:10px 12px}}
-
-.news-list{margin:4px 0 8px;padding-left:18px}.news-list li{margin:3px 0;line-height:1.35}
-
 /* Новичок: выбор — с нуля или тест на уровень */
 .hero.welcome{grid-template-areas:"t c" "s s" "w w" "a a"}
 .w-start{grid-area:a;display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:center}
@@ -496,22 +450,18 @@ button.ach:active{transform:translateY(2px)}
 .w-start .btn{width:100%;margin:0}
 .w-start .w-test{background:rgb(255 255 255/.16);color:#fff;box-shadow:inset 0 0 0 2px rgb(255 255 255/.55)}
 .w-start small{font-size:13px;opacity:.85;line-height:1.35}
-
 /* Картинка истории-события (герб и т. п.) */
 .st-img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;background:#F1E4DE}
-
 /* Слова истории: кнопки звука — строкой под словом, чтобы длинное слово не выталкивало их за край */
 .st-words{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 .st-w{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "r" "m" "s";row-gap:2px;align-content:start}
 .st-w .arm{min-width:0;overflow-wrap:anywhere}
 .st-w .spk2{flex-direction:row;justify-content:flex-start;gap:8px;margin-top:6px}
-
 /* Шапка истории-события с гербом: светло-кремовая, в тон картинке */
 .st-cover.light{color:#2B1B1E;background:linear-gradient(155deg,#FBF4EF 0%,#F4E6DE 100%);box-shadow:0 var(--edge) 0 #E2CFC5}
 .st-cover.light::before{opacity:.35;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg fill='none' stroke='%23E6D3C9' stroke-width='2'%3E%3Cpath d='M17 3 31 17 17 31 3 17Z'/%3E%3Cpath d='M17 11 23 17 17 23 11 17Z'/%3E%3C/g%3E%3C/svg%3E")}
 .st-cover.light .k{color:#9C1F35}.st-cover.light .hy{color:#7A2A3A}.st-cover.light p{color:#5C474B}
 .st-cover.light .st-cov-art{background:#F1E4DE;box-shadow:0 0 0 1px #E2CFC5}
-
 /* Карта в истории */
 .st-map .sm-tabs{margin:2px 0 10px}
 .sm-svg{display:block;width:100%;height:auto;border-radius:14px;overflow:hidden;touch-action:manipulation}
@@ -579,13 +529,7 @@ button.ach:active{transform:translateY(2px)}
 .w-start .w-test{background:rgb(255 255 255/.14);box-shadow:none;font-weight:700}
 .w-start small{text-align:center;color:#F6D9DD;opacity:1}
 /* цель дня — в конце первого урока */
-.end-goal{display:flex;flex-direction:column;gap:8px;width:100%;background:var(--surface);border-radius:18px;padding:14px;box-shadow:0 3px 0 var(--line);text-align:left}
-.end-goal b{font-size:16px}.end-goal small{color:var(--muted);font-size:13px}
-.eg-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.eg-row button{font:inherit;font-size:15px;font-weight:700;min-height:44px;border:0;border-radius:12px;background:var(--sunk);color:var(--ink)}
-.eg-row button[aria-pressed="true"]{background:var(--brand);color:var(--on-brand)}
 #view>a.box.ch-row{margin-top:14px}
-
 /* Экран новой буквы «Циро знакомит» (макет 13.12, вариант А) */
 :root{--tile-a:#F2DED6;--tile-b:#E2C4B9;--tile-edge:#C9A497;--glyph:#8A1F33;--say-edge:#DCC2B8;--glow-a:#FFE2B0;--glow-b:#F9D4A4}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tile-a:#4E3B40;--tile-b:#3C2D31;--tile-edge:#241A1D;--glyph:#F3B6C1;--say-edge:#1A1214;--glow-a:#6A4A2A;--glow-b:#4A3220}}
@@ -609,7 +553,6 @@ button.ach:active{transform:translateY(2px)}
 .nl-line mark{background:none;color:var(--accent);font-weight:800}
 .nl-line .spk{margin-left:6px;vertical-align:middle}
 @media (max-width:360px){.nl-gl{font-size:100px}.nl-gl small{font-size:70px}.nl-top .mascot{width:92px;height:92px}}
-
 /* Конец урока: праздник → огонёк → цель дня (макет 13.12) */
 .end[hidden]{display:none}
 .end1{gap:14px;padding-top:6px}
@@ -658,7 +601,6 @@ button.ach:active{transform:translateY(2px)}
 .ex:has(.nl)>.combo:empty{display:none}
 @media (max-height:760px){.nl{gap:10px}.nl-top .mascot{width:96px;height:96px}.nl-say{margin-bottom:18px}.nl-tile{padding:18px 18px 18px;gap:10px}.nl-gl{font-size:100px}.nl-gl small{font-size:70px}.nl-snd{font-size:24px}.nl-line{margin-top:4px}}
 .ask-nt .btn{font-family:var(--f-body);font-weight:800;min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center}
-
 /* Главная по макету 13.12: узкая плашка новостей, гранатовая карточка со следующим уроком, плитки, путь списком */
 .news-card.slim{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 4px 0 14px;border:0;border-radius:16px;background:var(--apri-soft)}
 .news-card.slim .nc-dot{width:8px;height:8px;border-radius:50%;background:var(--brand);flex:none}
@@ -737,7 +679,6 @@ button.ach:active{transform:translateY(2px)}
 .sa-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.sa-tx b{font-size:16px;font-weight:800}.sa-tx small{font-size:13px;color:var(--muted);line-height:1.35}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.sd-go,.sa-go){color:var(--apri)}}
 :root[data-theme="dark"] :is(.sd-go,.sa-go){color:var(--apri)}
-
 /* Витрина игр (макет 13.12) */
 .gshow{display:flex;flex-direction:column;gap:14px}
 .gday{display:flex;align-items:center;gap:12px;padding:18px;border-radius:28px;background:linear-gradient(160deg,#F0A23B,#C2761A);box-shadow:0 6px 0 #9A5A10;color:#3A1D08}
