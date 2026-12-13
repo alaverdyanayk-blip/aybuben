@@ -21,4 +21,9 @@ function dqCard(){const q=dq(),n=DQ_GOALS.filter(dqDone).length,all=n===DQ_GOALS
 /* Мини-карта алфавита на главной: 39 клеток по силе памяти, нажатие — в «Справку» */
 function abcStrip(){const st=LETTERS.map(letterStrength),n=st.filter(Boolean).length;
   return `<a class="abc-strip" href="#alphabet" aria-label="Алфавит: изучено ${n} из ${LETTERS.length} букв"><span class="as-h"><b>Алфавит</b><span>${n} из ${LETTERS.length} букв</span></span><span class="as-g" aria-hidden="true">${st.map(v=>`<i class="s${v}"></i>`).join('')}</span></a>`}
-function wireDq(){const b=$('#dq-claim');if(b)b.onclick=()=>{if(dqClaim()){sWin();confetti();route()}}}
+/* Плитка «Задания дня» рядом со «Словом дня» (макет главной 13.12); нажатие открывает список и сундучок */
+function dqMini(){const q=dq(),n=DQ_GOALS.filter(dqDone).length,all=n===DQ_GOALS.length;
+  return `<button class="qc dqm ${all&&!q.c?'ready':''}" id="dq-open" aria-label="Задания дня: ${n} из ${DQ_GOALS.length}"><span class="lbl">Задания дня</span><span class="w">${all&&!q.c?'Сундучок!':`${n} из ${DQ_GOALS.length}`}</span><span class="dqm-bar" aria-hidden="true"><i style="width:${Math.round(n/DQ_GOALS.length*100)}%"></i></span></button>`}
+function dqSheet(){const s=sheet(`<div class="sheet-top"><h3>Задания дня</h3><button class="x" data-close aria-label="Закрыть">✕</button></div>${dqCard()}`,()=>{if((location.hash.slice(1)||'learn')==='learn')route()});
+  const b=s.el.querySelector('#dq-claim');if(b)b.onclick=()=>{if(dqClaim()){sWin();confetti();s.close()}}}
+function wireDq(){const o=$('#dq-open');if(o)o.onclick=dqSheet;const b=$('#dq-claim');if(b)b.onclick=()=>{if(dqClaim()){sWin();confetti();route()}}}

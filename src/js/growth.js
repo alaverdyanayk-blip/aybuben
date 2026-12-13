@@ -32,10 +32,7 @@ const CHANNEL='https://t.me/aybubenciro';
 let NEWS_NOW=false,NEWS_CLOSED=false;
 function whatsNew(){if(NEWS_CLOSED)return '';if(S.newsSeen===NEWS_ID&&!NEWS_NOW)return '';if(!Object.keys(S.done).length&&!(S.xp>0)){S.newsSeen=NEWS_ID;return ''}
   if(!NEWS_NOW){NEWS_NOW=true;S.newsSeen=NEWS_ID;save()}
-  return `<section class="news-card"><button class="x" data-news-x aria-label="Закрыть">✕</button><div class="ciro-say stack">${mascot('cheer','m-idle')}<div class="bubble"><p><b>Я обновился!</b> Что нового:</p>
-   <ul class="news-list"><li><b>Истории</b> — люди и события армянской истории, первая о Гарегине Нжде</li><li><b>Задания дня</b> и сундучок с наградой</li><li><b>Заморозка серии</b> — пропущенный день не гасит огонёк</li><li>Новые главная, профиль и справка</li></ul>
-   <p>За обновлениями следите в моём канале.</p>
-   <div class="btns"><a class="btn" href="${CHANNEL}" target="_blank" rel="noopener" data-news-ch>Открыть канал</a></div></div></div></section>`}
+  return `<section class="news-card slim"><span class="nc-dot" aria-hidden="true"></span><span class="nc-tx"><b>Я обновился!</b> Истории и задания дня</span><a class="nc-go" href="${CHANNEL}" target="_blank" rel="noopener" data-news-ch>Смотреть</a><button class="x" data-news-x aria-label="Скрыть">✕</button></section>`}
 function wireNews(){const done=()=>{NEWS_CLOSED=true;const c=$('.news-card');c&&c.remove()};
   const x=$('[data-news-x]');if(x)x.onclick=done;
   const ch=$('[data-news-ch]');if(ch)ch.addEventListener('click',()=>{track('channel','news');setTimeout(done,600)})}
