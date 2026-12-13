@@ -183,7 +183,7 @@ function finishLesson(){
   const wk=weekRow();
   const s2=fire?`<section class="end end2" data-stage="2" hidden><div class="fire"><svg viewBox="0 0 40 48" aria-hidden="true"><path d="M20 2c3 9 14 14 14 28a14 14 0 01-28 0c0-7 4-11 7-14 0 5 2 8 5 9-2-9 0-16 2-23z" fill="var(--apri)"/><path d="M20 22c2 5 7 8 7 15a7 7 0 01-14 0c0-4 3-6 4-8 1 3 2 4 3 4-1-4-1-8 0-11z" fill="#FFD27A"/></svg><b>${st}</b></div><h2>${plural(st,'день','дня','дней')} подряд!</h2>
    <p class="end-sub">${st<=1?'Огонёк зажёгся. Загляните завтра, и он станет больше.':goalNow?'Цель дня выполнена! Загляните завтра, чтобы огонёк не погас.':'Загляните завтра, чтобы огонёк не погас.'}</p>
-   ${wk}${mile}${ask}${!prac&&!PL&&firstEver?inviteNudge():''}</section>`:'';
+   ${wk}${mile}${ask}${!prac&&!PL&&firstEver&&!ask?inviteNudge():''}</section>`:'';
   const s3=firstEver?`<section class="end end3" data-stage="3" hidden><div class="nl-top">${mascot('think','m-idle')}<div class="nl-say"><h2>Сколько уроков в день будем проходить?</h2></div></div>
    <div class="eg-cards" role="group" aria-label="Цель дня">${[[10,'1 урок','спокойно, около 5 минут'],[20,'2 урока','обычно, около 10 минут'],[30,'3 урока','всерьёз, около 15 минут']].map(([v,t,d])=>`<button data-eg="${v}" aria-pressed="${S.goal===v}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true"><svg viewBox="0 0 26 26" width="26" height="26"><circle cx="13" cy="13" r="12" fill="var(--apri)"/><path d="M7.5 13.5l3.5 3.5 7.5-8" stroke="var(--apri-ink)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>`).join('')}</div>
    <p class="end-note">Можно поменять в профиле в любой момент</p></section>`:'';

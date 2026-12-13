@@ -657,3 +657,4 @@ button.ach:active{transform:translateY(2px)}
 .end-note{margin:4px 0 0;text-align:center;font-size:14px;color:var(--muted)}
 .ex:has(.nl)>.combo:empty{display:none}
 @media (max-height:760px){.nl{gap:10px}.nl-top .mascot{width:96px;height:96px}.nl-say{margin-bottom:18px}.nl-tile{padding:18px 18px 18px;gap:10px}.nl-gl{font-size:100px}.nl-gl small{font-size:70px}.nl-snd{font-size:24px}.nl-line{margin-top:4px}}
+.ask-nt .btn{font-family:var(--f-body);font-weight:800;min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center}
