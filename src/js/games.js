@@ -26,11 +26,33 @@ function poolCheck(){const id=G.g.id;
   if(id==='odd'){const th=oddThemes();if(G.set.k==='theme'&&!th.some(x=>x.t.id===G.set.id))return 'В этой теме мало слов.';return th.length>=2?null:'Откройте больше букв или выберите «Все слова» — для этой игры нужны слова из разных тем.'}
   if(id==='spell'){return ws.filter(w=>w.u.length<=9).length>=5?null:'В этом наборе мало слов для игры.'}
   return distinctMeanings(ws)>=(id==='memo'?(G.mode==='w8'?8:6):4)?null:'В этом наборе мало слов. Выберите другой набор или «Все слова».'}
-function renderGames(){const mx=gameMax();
-  $('#view').innerHTML=`<div style="display:flex;flex-direction:column;gap:16px"><p class="intro">Шесть игр на буквы, слова и слух. Перед игрой выберите набор: открытые разделы алфавита (сейчас 1–${mx}), любую из ${THEMES.length} тем или все слова. Очки идут в XP, цель дня и серию.</p>
-  <div class="games">${GAMES.map(g=>{const st=S.games[recKey(g.id,defMode(g))];return `<button class="gcard" data-g="${g.id}" style="--c:var(${g.c})"><span class="gart arm">${g.g}</span><span class="gtx"><b>${g.t}${g.isNew?'':''}</b><span>${g.d}</span><span class="gbest">${st?`Рекорд: ${st.best} ${g.unit} · игр: ${st.plays}`:'Ещё не играли'}</span></span></button>`}).join('')}</div></div>`;
-  document.querySelectorAll('.gcard').forEach(b=>b.onclick=()=>openGame(b.dataset.g));
-}
+/* Витрина игр (макет 13.12): «Игра дня» сверху, плитки 2 в ряд со своим цветом, Циро и буквой-водяным знаком.
+   «Игра дня» меняется каждый день; первый раз за день, когда её доиграли с очками, — ещё +10 XP (S.gday — день, когда бонус получен). */
+const GSHORT={fall:'Ответь, пока буква не упала',sprint:'60 секунд на скорость',echo:'Услышь и выбери слово',memo:'Переворачивай карточки',odd:'Найди чужое слово',spell:'Собери слово по переводу'};
+const GMOOD={fall:'cheer',sprint:'wow',echo:'happy',memo:'think',odd:'wink',spell:'happy'};
+const GDAY_XP=10;
+function gameOfDay(){const d=new Date(),n=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate())/864e5);return GAMES[n%GAMES.length]}
+function setLabel(){const mx=gameMax(),st=S.gameSet&&S.gameSet.k?S.gameSet:{k:'abc',lvl:mx};
+  if(st.k==='all')return 'все слова';if(st.k==='theme'){const t=THEMES.find(x=>x.id===st.id);if(t)return t.t.toLowerCase()}
+  return `буквы 1–${Math.min(st.lvl||mx,mx)}`}
+function renderGames(){const gd=gameOfDay(),got=S.gday===today();
+  $('#view').innerHTML=`<div class="gshow">
+   <section class="gday"><div class="gd-tx"><span class="gd-k">Игра дня${got?' · бонус получен':` · +${GDAY_XP} XP`}</span><b>${gd.t}</b><span>${GSHORT[gd.id]}</span><button class="btn gd-play" data-g="${gd.id}">Играть</button></div>${mascot('cheer','m-idle')}</section>
+   <div class="gs-h"><h2>Все игры</h2><button class="gs-set" id="gset-open">Набор: ${esc(setLabel())}</button></div>
+   <div class="games">${GAMES.map(g=>{const st=S.games[recKey(g.id,defMode(g))];return `<button class="gcard" data-g="${g.id}" style="--c:var(${g.c})"><span class="gart arm" aria-hidden="true">${g.g}</span>${mascot(GMOOD[g.id]||'happy')}<span class="gtx"><b>${g.t}</b><span>${GSHORT[g.id]||g.d}</span><span class="gbest">${st?`Рекорд ${st.best} ${g.unit}`:'Ещё не играли'}</span></span></button>`}).join('')}</div></div>`;
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>openGame(b.dataset.g));
+  $('#gset-open').onclick=setSheet}
+/* Набор для всех игр: разделы алфавита, тема или все слова (то же, что выбор перед игрой) */
+function setSheet(){const mx=gameMax(),cur=S.gameSet&&S.gameSet.k?S.gameSet:{k:'abc',lvl:mx};
+  const on=(k,v)=>cur.k===k&&(k==='abc'?Math.min(cur.lvl||mx,mx)===v:k==='theme'?cur.id===v:true);
+  const s=sheet(`<div class="sheet-top"><h3>Набор для игр</h3><button class="x" data-close aria-label="Закрыть">✕</button></div>
+   <div class="gpick"><span class="label">Буквы и слова разделов алфавита</span><div class="chips">${Array.from({length:mx},(_,i)=>i+1).map(n=>`<button class="chip2 num" data-abc="${n}" aria-pressed="${on('abc',n)}" aria-label="Разделы 1–${n}">1–${n}</button>`).join('')}</div></div>
+   <div class="gpick"><span class="label">Или тема (для игр со словами)</span><div class="chips"><button class="chip2" data-all="1" aria-pressed="${on('all')}">Все слова</button>${THEMES.map(t=>`<button class="chip2" data-th="${t.id}" aria-pressed="${on('theme',t.id)}">${esc(t.t)}</button>`).join('')}</div></div>
+   <button class="btn plain" data-close>Готово</button>`,()=>{if(location.hash.slice(1)==='games')renderGames()});
+  const pick=v=>{S.gameSet=v;save();s.close()};
+  s.el.querySelectorAll('[data-abc]').forEach(b=>b.onclick=()=>pick({k:'abc',lvl:+b.dataset.abc}));
+  s.el.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>pick({k:'theme',id:b.dataset.th}));
+  s.el.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>pick({k:'all'}))}
 function openGame(id){if($('#game'))return;const g=GAMES.find(x=>x.id===id),mx=gameMax();
   let set=S.gameSet&&S.gameSet.k?Object.assign({},S.gameSet):{k:'abc',lvl:mx};
   if(set.k==='abc')set.lvl=Math.min(set.lvl||mx,mx);if(set.k==='theme'&&!THEMES.some(t=>t.id===set.id))set={k:'abc',lvl:mx};
@@ -67,12 +89,13 @@ function starsHtml(n){return `<div class="stars" aria-label="${n} из 3 звё�
 function gameOver(score,xp,title,o={}){gStop();dqAdd('g');track('game',G.g.id+(G.mode?'-'+G.mode:''));const g=G.g,rk=recKey(g.id,G.mode),st=S.games[rk]||{best:null,plays:0};
   const rec=st.best==null||(g.low?score<st.best:score>st.best);if(rec)st.best=score;st.plays++;S.games[rk]=st;
   if(o.stars===3)S.memo3=true;
-  const lvBefore=level();if(xp>0)addXP(xp);const newA=checkAch();save();
+  let bonus=0;if(xp>0&&g.id===gameOfDay().id&&S.gday!==today()){bonus=GDAY_XP;S.gday=today()}
+  const lvBefore=level();if(xp+bonus>0)addXP(xp+bonus);const newA=checkAch();save();
   if(xp>0)sWin();if(rec&&st.plays>1)confetti();
   gstat('');
   const line=rec&&st.plays>1?'Новый рекорд! <b class="arm">Կեցցե՛ս!</b>':st.plays===1&&score>0&&xp>0?'Первая игра — и уже очки! Сыграем ещё?':xp>0?'Неплохо! Рекорд — '+st.best+'. Догонишь?':'Ничего, в следующий раз получится. Попробуем ещё?';
-  $('#gbody').innerHTML=`<div class="end"><span id="go-ciro">${mascot(xp>0?(rec&&st.plays>1?'cheer':'happy'):'sad',xp>0?'m-jump':'m-shake')}</span><h2 style="color:var(--c)">${title||'Игра окончена'}</h2>${o.stars?starsHtml(o.stars):''}<div class="bubble">${line}${o.note?`<p style="margin-top:6px">${o.note}</p>`:''}</div>${levelUps(lvBefore)}
-   <div class="tiles3"><div class="stat"><div class="h">Счёт</div><div class="v">${score}</div></div><div class="stat" style="--c:var(--b3)"><div class="h">Рекорд</div><div class="v">${st.best}</div></div><div class="stat" style="--c:var(--gold-deep)"><div class="h">XP</div><div class="v">+${xp}</div></div></div>
+  $('#gbody').innerHTML=`<div class="end"><span id="go-ciro">${mascot(xp>0?(rec&&st.plays>1?'cheer':'happy'):'sad',xp>0?'m-jump':'m-shake')}</span><h2 style="color:var(--c)">${title||'Игра окончена'}</h2>${o.stars?starsHtml(o.stars):''}<div class="bubble">${line}${bonus?`<p style="margin-top:6px;font-weight:700">Игра дня: ещё +${bonus} XP!</p>`:''}${o.note?`<p style="margin-top:6px">${o.note}</p>`:''}</div>${levelUps(lvBefore)}
+   <div class="tiles3"><div class="stat"><div class="h">Счёт</div><div class="v">${score}</div></div><div class="stat" style="--c:var(--b3)"><div class="h">Рекорд</div><div class="v">${st.best}</div></div><div class="stat" style="--c:var(--gold-deep)"><div class="h">XP</div><div class="v">+${xp+bonus}</div></div></div>
    ${reviewHtml()}
    ${newA.length?`<div><p style="margin:0 0 8px;font-weight:700">Новое достижение</p><div class="achv-new">${newA.map(a=>`<span class="chip">${IC[a.ic]} ${esc(a.t)}</span>`).join('')}</div></div>`:''}</div>`;
   gfoot(`<div class="gamefoot two"><button class="btn plain" id="gout">Выйти</button><button class="btn plain" id="gset">Настройки</button></div><button class="btn" id="gagain">Ещё раз</button>`);
