@@ -6,7 +6,7 @@ const READW=['Читаем первые слова','Читаем «привет
 {const lessons=[];
 GROUPS.forEach((g,i)=>{const n=i+1,grp=LETTERS.filter(l=>l.L===n);const first=lessons.length;
   if(grp.length>3){const [a,b]=half(grp);
-    lessons.push({id:`ab${n}a`,t:`Буквы ${a.map(l=>l.U).join(' ')}`,g:a[0].U,gen:genLetters(a),abc:a.map(l=>l.k)});
+    lessons.push({id:`ab${n}a`,t:`Буквы ${a.map(l=>l.U).join(' ')}`,g:a[0].U,gen:n===1?genFirst(a):genLetters(a),abc:a.map(l=>l.k)});
     lessons.push({id:`ab${n}b`,t:`Буквы ${b.map(l=>l.U).join(' ')}`,g:b[0].U,gen:genLetters(b),abc:b.map(l=>l.k)});
   }else lessons.push({id:`ab${n}a`,t:`Буквы ${grp.map(l=>l.U).join(' ')}`,g:grp[0].U,gen:genLetters(grp),abc:grp.map(l=>l.k)});
   lessons.push({id:`ab${n}w`,t:READW[i],g:'Բառ',gen:genWords(n),abc:grp.map(l=>l.k)});

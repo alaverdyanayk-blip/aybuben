@@ -10,7 +10,7 @@ function startPractice(){let items=[];
 function startLesson(lesson,practice){
   if($('#lesson'))return;   // уже открыт (двойное нажатие на «Начать»)
   const items=lesson.gen();
-  if(!practice&&LESSONS.includes(lesson)){const rv=dueKeys().filter(k=>!items.some(x=>x.item===k)).slice(0,2).map(reviewEx).filter(Boolean).map(x=>({...x,review:true}));
+  if(!practice&&LESSONS.includes(lesson)&&lesson.id!=='ab1a'){const rv=dueKeys().filter(k=>!items.some(x=>x.item===k)).slice(0,2).map(reviewEx).filter(Boolean).map(x=>({...x,review:true}));
     if(rv.length)items.splice(Math.max(1,items.length-1),0,...rv)}
   LS={lesson,practice,all:items.slice(),wrong:new Set(),queue:items.slice(),total:items.filter(x=>x.type!=='teach'&&x.type!=='letter'&&x.type!=='trace').length,done:0,mistakes:0,combo:0,best:0,start:Date.now(),cur:null,state:'answer'};
   const el=document.createElement('div');el.className='lesson';el.id='lesson';
@@ -55,10 +55,21 @@ function renderTrace(ex,box){box.insertAdjacentHTML('beforeend',`<h2>Напиш�
 function renderTeach(ex,box){box.insertAdjacentHTML('beforeend',`<h2>${esc(ex.title)}</h2><div class="ciro-say stack">${mascot('happy','m-idle',ex.outfit)}<div class="bubble teach">${ex.html}</div></div>`);footNext('Понятно')}
 function exWord(l,ex){const a=ex?ex.a:l.w,m=ex?ex.m:l.m,w=ex||WORDS.find(x=>x.a===l.w);
   return `<div class="ex-word"><span class="lbl">Пример</span><div class="ew-top"><span class="w">${hl(a,l.k)}</span>${spk2(a)}</div><div class="ew-mean"><b>${esc(m)}</b>${w?`<span>звучит «${esc(w.r)}»</span>`:''}</div>${bd(a,l.k)}</div>`}
-function exSyl(l,syl){
-  if(!syl.length)return `<div class="ex-word"><span class="lbl">Первая буква</span><div class="ew-mean"><span>С неё начинается армянский алфавит. По названиям первых двух букв, «айб» и «бен», он и называется «Айбубен». Слоги и слова начнутся со следующей буквы.</span></div></div>`;
-  return `<div class="ex-word"><span class="lbl">Читаем слоги</span><div class="syls">${syl.map(t=>`<span class="syl"><b class="arm">${t}</b><small>${esc(units(t).map(u=>((BY[u]||{}).s||u).split(' / ')[0]).join(''))}</small></span>`).join('')}</div><div class="ew-mean"><span>Первые слова откроются, когда выучите ещё пару букв.</span></div></div>`}
-function renderLetterCard(l,box,ex={}){box.insertAdjacentHTML('beforeend',`<h2>Новая буква</h2><div class="letter-card"><div class="lc-hero"><div class="gl">${l.U}${l.U!==l.k?`<small>${l.k}</small>`:''}</div><div class="info"><span class="snd-row"><span class="chip lg">${esc(l.s)}</span>${spk(letterSnd(l))}</span><span class="nm-row">Название: «${esc(l.nm)}» <span class="arm">${esc(l.hn)}</span>${spk(l.hn,'sm')}</span></div></div><p style="margin:0">${esc(tipOf(l))}</p>${ex.syl?exSyl(l,ex.syl):exWord(l,ex.ex)}</div>`);footNext();if(!ex.syl)autoSay(ex.ex?ex.ex.a:l.w)}
+/* Экран новой буквы «Циро знакомит» (макет Дизайнера 13.12, вариант А): Циро с пузырём, буква на каменной плитке,
+   «читается как …», кнопка звука; звук буквы играет сам. Подсказка целиком показывается после следующего вопроса. */
+const sndText=l=>l.s.split(' / ').map(x=>`«${esc(x)}»`).join(' или ');
+function shortTip(l){if(l===LETTERS[0])return 'С неё начинается алфавит.';if(!l.tip)return '';const f=l.tip.split(/(?<=\.)\s/)[0];return f.length<=70?f:''}
+function letterLine(l,ex){
+  if(l===LETTERS[0])return `Название буквы «${esc(l.nm)}». От «айб» и «бен» и пошло слово «Айбубен».`;
+  const nm=`Название «${esc(l.nm)}»`,w=ex.ex;
+  if(w)return `${nm}. Пример: <span class="arm">${hl(w.a,l.k)}</span> ${esc(w.m)}${spk(w.a,'sm')}`;
+  if(ex.syl&&ex.syl.length)return `${nm}. Слоги: <span class="arm">${ex.syl.slice(0,3).join(', ')}</span>`;
+  return nm+'.'}
+function renderLetterCard(l,box,ex={}){const first=l===LETTERS[0],tip=shortTip(l),snd=letterSnd(l);
+  box.insertAdjacentHTML('beforeend',`<div class="nl"><div class="nl-top">${mascot('wow','m-idle')}<div class="nl-say"><h2>${first?'Знакомьтесь, первая буква!':'Новая буква!'}</h2>${tip?`<p>${esc(tip)}</p>`:''}</div></div>
+   <div class="nl-tile"><div class="nl-gl">${l.U}${l.U!==l.k?`<small> ${l.k}</small>`:''}</div><div class="nl-snd">читается как ${sndText(l)}</div>${hasAudio(snd)?`<button class="nl-play" data-say="${esc(snd)}">${SPK_SVG}Послушать ещё раз</button>`:''}</div>
+   <p class="nl-line">${letterLine(l,ex)}</p></div>`);
+  footNext(first?'Понятно!':'Дальше');autoSay(snd,250)}
 /* Вопрос задания — в пузыре у Циро (разбор Дизайнера 29.11) */
 function qhead(t){return `<div class="qhead">${mascot('think','m-idle')}<h2>${esc(t)}</h2></div>`}
 function renderChoice(ex,box){

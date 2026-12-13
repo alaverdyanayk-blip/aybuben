@@ -60,6 +60,18 @@ function genLetters(group){
       sample(ws.filter(w=>hasAudio(w.a)),1).forEach(w=>items.push(qListen(w,okW,true)))}
     return items}
 }
+/* Самый первый урок (ab1a, решение Гайка 13.12): 8 заданий вместо 13. Каждая буква: экран буквы и «как читается»;
+   потом 2 смешанных, «как читается это слово», «что вы услышали». Без заглавной/строчной и пар. Обводка одной буквы последним шагом. */
+function genFirst(group){
+  return ()=>{const pool=[...group],known=new Set(),items=[];
+    group.forEach(l=>{known.add(l.k);const ex=pickExample(l,known);items.push({type:'letter',l,ex,syl:ex?null:syllables(l,known)});items.push(qL2S(l,pool,true))});
+    shuffle(group).slice(0,2).forEach((l,i)=>items.push(i?qL2S(l,pool,true):qS2L(l,pool,true)));
+    const okW=WORDS.filter(w=>readable(w,known));
+    const rw=pick(okW);if(rw)items.push(qSay(rw));
+    const lw=sample(okW.filter(w=>w!==rw&&hasAudio(w.a)),1)[0]||sample(okW.filter(w=>hasAudio(w.a)),1)[0];if(lw)items.push(qListen(lw,okW,true));
+    const t=group.find(l=>STROKES[l.k]);if(t)items.push({type:'trace',key:t.k});
+    return items}
+}
 function qListen(w,pool,strict){const wr=uniq(shuffle(strict||pool.length>=6?pool:WORDS).filter(x=>x.a!==w.a&&!clash(x.m,w.m)).sort((a,b)=>Math.abs(a.u.length-w.u.length)-Math.abs(b.u.length-w.u.length)).slice(0,6).map(x=>x.a)).slice(0,3);
   return CH('Что вы услышали?','',w.a,wr,{item:w.a,listen:w.a,optArm:true,tag:'read',explain:`<span class="a">${esc(w.a)}</span> — ${esc(w.m)}`})}
 function genWords(n){

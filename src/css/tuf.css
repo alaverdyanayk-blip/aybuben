@@ -585,3 +585,27 @@ button.ach:active{transform:translateY(2px)}
 .eg-row button{font:inherit;font-size:15px;font-weight:700;min-height:44px;border:0;border-radius:12px;background:var(--sunk);color:var(--ink)}
 .eg-row button[aria-pressed="true"]{background:var(--brand);color:var(--on-brand)}
 #view>a.box.ch-row{margin-top:14px}
+
+/* Экран новой буквы «Циро знакомит» (макет 13.12, вариант А) */
+:root{--tile-a:#F2DED6;--tile-b:#E2C4B9;--tile-edge:#C9A497;--glyph:#8A1F33;--say-edge:#DCC2B8;--glow-a:#FFE2B0;--glow-b:#F9D4A4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tile-a:#4E3B40;--tile-b:#3C2D31;--tile-edge:#241A1D;--glyph:#F3B6C1;--say-edge:#1A1214;--glow-a:#6A4A2A;--glow-b:#4A3220}}
+:root[data-theme="dark"]{--tile-a:#4E3B40;--tile-b:#3C2D31;--tile-edge:#241A1D;--glyph:#F3B6C1;--say-edge:#1A1214;--glow-a:#6A4A2A;--glow-b:#4A3220}
+.nl{display:flex;flex-direction:column;gap:14px}
+.nl-top{display:flex;align-items:flex-end;gap:6px}
+.nl-top .mascot{width:112px;height:112px;flex:none}
+.nl-say{background:var(--surface);border-radius:22px;padding:14px 16px;box-shadow:0 4px 0 var(--say-edge);margin-bottom:26px;min-width:0}
+.ex .nl-say h2{font-size:18px;font-weight:800;line-height:1.3}
+.nl-say p{margin:4px 0 0;font-size:15px;line-height:1.4;color:var(--muted)}
+.nl-tile{border-radius:28px;background:radial-gradient(120% 90% at 30% 15%,var(--tile-a),var(--tile-b));box-shadow:0 6px 0 var(--tile-edge);padding:26px 20px 22px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.nl-gl{font-family:var(--f-display);font-weight:800;font-size:120px;line-height:1;color:var(--glyph)}
+.nl-gl small{font-size:84px;font-weight:800}
+.nl-snd{font-size:26px;font-weight:800;line-height:1.2;color:var(--ink)}
+.nl-play{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;border:0;border-radius:99px;background:var(--apri);color:var(--apri-ink);font:inherit;font-size:17px;font-weight:800;box-shadow:0 4px 0 var(--apri-deep)}
+.nl-play svg{width:22px;height:22px;flex:none}
+.nl-play:active{transform:translateY(3px);box-shadow:0 1px 0 var(--apri-deep)}
+.nl-play.playing{filter:brightness(1.08)}
+.nl-line{margin:8px 4px 0;font-size:15px;line-height:1.45;color:var(--muted);text-align:center}
+.nl-line .arm{font-family:var(--f-arm);font-size:19px;color:var(--ink);font-weight:600}
+.nl-line mark{background:none;color:var(--accent);font-weight:800}
+.nl-line .spk{margin-left:6px;vertical-align:middle}
+@media (max-width:360px){.nl-gl{font-size:100px}.nl-gl small{font-size:70px}.nl-top .mascot{width:92px;height:92px}}
