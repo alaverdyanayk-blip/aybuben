@@ -71,14 +71,14 @@ function renderLetterCard(l,box,ex={}){const first=l===LETTERS[0],tip=shortTip(l
    <p class="nl-line">${letterLine(l,ex)}</p></div>`);
   footNext(first?'Понятно!':'Дальше');autoSay(snd,250)}
 /* Вопрос задания — в пузыре у Циро (разбор Дизайнера 29.11) */
-function qhead(t){return `<div class="qhead">${mascot('think','m-idle')}<h2>${esc(t)}</h2></div>`}
+function qhead(t,mood='think'){return `<div class="qhead">${mascot(mood,'m-idle')}<h2>${esc(t)}</h2></div>`}
 function renderChoice(ex,box){
   const opts=shuffle(ex.options);LS.opts=opts;
   const pre=preSay(ex);
   let bigHtml=ex.bigCls==='sent'?esc(ex.big).replace('___','<span class="gap">?</span>'):esc(ex.big);
   if(ex.listen)bigHtml=`<div class="listen-row">${spk(ex.listen,'huge')}${spkSlow(ex.listen)}</div>`;else if(pre)bigHtml+=spk(pre);
   const d=ex.dlg,bigBox=d?`<div class="dlg">${mascot('happy','m-idle',ex.outfit)}<div class="bubble"><span class="who">${esc(ex.who)}</span><span class="dq">${esc(d.q[0])}${spk(d.q[0],'sm')}</span><span class="dr">«${esc(d.q[1])}»</span><span class="dm">${esc(d.q[2])}</span></div></div>`:`<div class="big ${ex.listen?'':ex.bigCls||'word'}">${bigHtml}</div>`;
-  box.insertAdjacentHTML('beforeend',`${d?`<h2>${esc(ex.prompt)}</h2>`:qhead(ex.prompt)}${bigBox}${ex.sub?`<div class="sub">${esc(ex.sub)}</div>`:''}
+  box.insertAdjacentHTML('beforeend',`${d?`<h2>${esc(ex.prompt)}</h2>`:qhead(ex.prompt,ex.listen?'listen':'think')}${bigBox}${ex.sub?`<div class="sub">${esc(ex.sub)}</div>`:''}
    <div class="opts ${ex.optR?'one':''}">${opts.map((o,i)=>`<button class="opt ${ex.optArm?'arm':''}" data-i="${i}" aria-pressed="false"><span class="k">${i+1}</span>${esc(o)}${ex.optR&&PHMAP.has(o)?`<small class="or">${esc(PHMAP.get(o)[1])}</small>`:''}</button>`).join('')}</div>`);
   box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>selectOpt(+b.dataset.i));
   footCheck(false);if(ex.listen)autoSay(ex.listen);else if(pre)autoSay(pre);else if(d&&hasAudio(d.q[0]))autoSay(d.q[0]);
@@ -94,7 +94,7 @@ function postSay(ex){if(ex.listen)return ex.listen;if(/^Как читается 
 function selectOpt(i){if(LS.state!=='answer')return;LS.sel=i;document.querySelectorAll('#ex .opt').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('#chk').disabled=false}
 function renderBuild(ex,box){
   const tiles=shuffle(ex.tiles.map((t,i)=>({t,i})));LS.built=[];
-  box.insertAdjacentHTML('beforeend',`${qhead(ex.prompt)}<div class="big ru" style="min-height:80px">${ex.listen?`<div class="listen-row">${spk(ex.listen,'huge')}${spkSlow(ex.listen)}</div>`:esc(ex.sub)}</div><div class="answer-line ${ex.letters?'letters':''}" id="aline"></div><div class="bank" id="bank">${tiles.map(o=>`<button class="tile ${ex.letters?'l':''}" data-i="${o.i}">${esc(o.t)}</button>`).join('')}</div>`);
+  box.insertAdjacentHTML('beforeend',`${qhead(ex.prompt,ex.listen?'listen':'think')}<div class="big ru" style="min-height:80px">${ex.listen?`<div class="listen-row">${spk(ex.listen,'huge')}${spkSlow(ex.listen)}</div>`:esc(ex.sub)}</div><div class="answer-line ${ex.letters?'letters':''}" id="aline"></div><div class="bank" id="bank">${tiles.map(o=>`<button class="tile ${ex.letters?'l':''}" data-i="${o.i}">${esc(o.t)}</button>`).join('')}</div>`);
   const draw=()=>{const a=$('#aline');a.innerHTML=LS.built.map(i=>`<button class="tile ${ex.letters?'l':''}" data-i="${i}">${esc(ex.tiles[i])}</button>`).join('');
     a.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{if(LS.state!=='answer')return;const i=+b.dataset.i;LS.built=LS.built.filter(x=>x!==i);draw()});
     document.querySelectorAll('#bank .tile').forEach(b=>b.classList.toggle('ghost',LS.built.includes(+b.dataset.i)));
@@ -144,7 +144,7 @@ function feedback(ok,detail){
   $('#lfoot').className='l-foot '+(ok?'good':'bad');
   const p=pick(PRAISE),hot=ok&&LS.combo>=3;
   const title=ok?`<span class="arm">${p[0]}</span><span class="tr">${hot?`${LS.combo} подряд — ты в ударе!`:p[1]}</span>`:'Не совсем';
-  foot(`<div class="fb">${mascot(ok?(hot?'cheer':'happy'):'sad',ok?'m-jump':'m-shake')}<div style="min-width:0"><div class="t">${title}</div>${ok?'':`<div class="ciro-line">${pick(OOPS)}</div>`}<div class="d">${detail||''}</div></div></div><button class="btn ${ok?'good':'bad'}" id="nxt">Дальше</button>`);
+  foot(`<div class="fb">${mascot(ok?(hot?'cheer':'happy'):'encourage',ok?'m-jump':'m-shake')}<div style="min-width:0"><div class="t">${title}</div>${ok?'':`<div class="ciro-line">${pick(OOPS)}</div>`}<div class="d">${detail||''}</div></div></div><button class="btn ${ok?'good':'bad'}" id="nxt">Дальше</button>`);
   tapNext($('#nxt'),()=>next());$('#nxt').focus();
 }
 /* Конец урока тремя короткими экранами (макет Дизайнера 13.12):
@@ -160,6 +160,7 @@ function finishLesson(){
   const dayFirst=S.lastDay!==today();
   const goalBefore=todayXP()>=S.goal,lvBefore=level();addXP(xp);const goalNow=!goalBefore&&todayXP()>=S.goal;
   const newA=checkAch();save();
+  const U=!prac&&!PL&&UNITS[LS.lesson.unit],unitDone=!!(U&&S.done[LS.lesson.id]===1&&LESSONS.filter(l=>l.unit===LS.lesson.unit).every(l=>S.done[l.id]));
   const secs=Math.round((Date.now()-LS.start)/1000),acc=Math.round(LS.total/(LS.total+LS.mistakes)*100);
   $('#lprog').style.width='100%';
   const line=pick(prac?ENDLINE.prac:perfect?ENDLINE.perfect:LS.mistakes<=2?ENDLINE.good:ENDLINE.hard);
@@ -172,7 +173,7 @@ function finishLesson(){
   const sub=lets.length&&!prac?`Вы уже читаете ${nKnow} ${plural(nKnow,'армянскую букву','армянские буквы','армянских букв')}`:'';
   const tm=secs<60?`${secs} сек`:`${Math.round(secs/60)} мин`;
   const st=streakNow();
-  const s1=`<section class="end end1" data-stage="1"><div class="glow"><span id="end-ciro">${mascot('cheer','m-jump')}</span></div><h2>${title}</h2>
+  const s1=`<section class="end end1" data-stage="1"><div class="glow"><span id="end-ciro">${mascot(newA.length||unitDone?'proud':'clap','m-jump')}</span></div><h2>${title}</h2>
    ${sub?`<p class="end-sub">${sub}</p>`:`<div class="bubble">${line}</div>`}
    ${lets.length?`<div class="end-lets">${lets.map(l=>`<span>${l.U}</span>`).join('')}</div>`:''}
    <div class="end-chips"><span class="ec xp">+${xp} XP</span><span class="ec ok">${perfect?'без ошибок':`точность ${acc}%`}</span><span class="ec tm">${tm}</span></div>

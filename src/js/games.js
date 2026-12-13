@@ -94,7 +94,7 @@ function gameOver(score,xp,title,o={}){gStop();dqAdd('g');track('game',G.g.id+(G
   if(xp>0)sWin();if(rec&&st.plays>1)confetti();
   gstat('');
   const line=rec&&st.plays>1?'Новый рекорд! <b class="arm">Կեցցե՛ս!</b>':st.plays===1&&score>0&&xp>0?'Первая игра — и уже очки! Сыграем ещё?':xp>0?'Неплохо! Рекорд — '+st.best+'. Догонишь?':'Ничего, в следующий раз получится. Попробуем ещё?';
-  $('#gbody').innerHTML=`<div class="end"><span id="go-ciro">${mascot(xp>0?(rec&&st.plays>1?'cheer':'happy'):'sad',xp>0?'m-jump':'m-shake')}</span><h2 style="color:var(--c)">${title||'Игра окончена'}</h2>${o.stars?starsHtml(o.stars):''}<div class="bubble">${line}${bonus?`<p style="margin-top:6px;font-weight:700">Игра дня: ещё +${bonus} XP!</p>`:''}${o.note?`<p style="margin-top:6px">${o.note}</p>`:''}</div>${levelUps(lvBefore)}
+  $('#gbody').innerHTML=`<div class="end"><span id="go-ciro">${mascot(xp>0?(rec&&st.plays>1?'proud':'clap'):'encourage',xp>0?'m-jump':'m-shake')}</span><h2 style="color:var(--c)">${title||'Игра окончена'}</h2>${o.stars?starsHtml(o.stars):''}<div class="bubble">${line}${bonus?`<p style="margin-top:6px;font-weight:700">Игра дня: ещё +${bonus} XP!</p>`:''}${o.note?`<p style="margin-top:6px">${o.note}</p>`:''}</div>${levelUps(lvBefore)}
    <div class="tiles3"><div class="stat"><div class="h">Счёт</div><div class="v">${score}</div></div><div class="stat" style="--c:var(--b3)"><div class="h">Рекорд</div><div class="v">${st.best}</div></div><div class="stat" style="--c:var(--gold-deep)"><div class="h">XP</div><div class="v">+${xp+bonus}</div></div></div>
    ${reviewHtml()}
    ${newA.length?`<div><p style="margin:0 0 8px;font-weight:700">Новое достижение</p><div class="achv-new">${newA.map(a=>`<span class="chip">${IC[a.ic]} ${esc(a.t)}</span>`).join('')}</div></div>`:''}</div>`;
@@ -162,7 +162,7 @@ PLAY.echo=function(){gStop();const all=gWords(),pool=all.filter(w=>hasAudio(w.a)
     document.querySelectorAll('#gbody .opt').forEach((b,j)=>{b.disabled=true;if(G.opts[j]===w.a)b.classList.add('good');else if(j===i)b.classList.add('bad')});
     if(ok){right++;streak++;best=Math.max(best,streak);sGood()}else{streak=0;sBad();missWord(w)}round++;
     $('#gfoot').className='l-foot '+(ok?'good':'bad');
-    $('#gfoot').innerHTML=`<div class="foot-in"><div class="fb">${mascot(ok?'happy':'sad',ok?'m-jump':'m-shake')}<div><div class="t">${ok?pick(PRAISE)[0]:'Не совсем'}</div><div class="d">${spk(w.a,'sm')} <span class="a">${esc(w.a)}</span> — ${esc(w.m)} · «${esc(w.r)}»</div></div></div><button class="btn ${ok?'good':'bad'}" id="gnext">${round>=N?'Итоги':'Дальше'}</button></div>`;
+    $('#gfoot').innerHTML=`<div class="foot-in"><div class="fb">${mascot(ok?'happy':'encourage',ok?'m-jump':'m-shake')}<div><div class="t">${ok?pick(PRAISE)[0]:'Не совсем'}</div><div class="d">${spk(w.a,'sm')} <span class="a">${esc(w.a)}</span> — ${esc(w.m)} · «${esc(w.r)}»</div></div></div><button class="btn ${ok?'good':'bad'}" id="gnext">${round>=N?'Итоги':'Дальше'}</button></div>`;
     $('#gnext').onclick=next;$('#gnext').focus()};
   next()};
 /* Найди пары */
@@ -221,7 +221,7 @@ PLAY.spell=function(){gStop();const pool=gWords().filter(w=>w.u.length<=9);const
       const win=w.u.every(u=>shown.has(u)),lose=errs>=6;draw(lose&&!win);
       if(win||lose){done=true;if(win){solved++;sGood()}else missWord(w);round++;if(S.voice!==false)G.timers.push(setTimeout(()=>say(w.a),300));
         $('#gfoot').className='l-foot '+(win?'good':'bad');
-        $('#gfoot').innerHTML=`<div class="foot-in"><div class="fb">${mascot(win?'happy':'sad',win?'m-jump':'m-shake')}<div><div class="t">${win?(hinted?'Угадали с подсказкой':'Угадали!'):'Не вышло'}</div><div class="d">${spk(w.a,'sm')} <span class="a">${esc(w.a)}</span> — ${esc(w.m)}</div></div></div><button class="btn ${win?'good':'bad'}" id="gnext">${round>=words.length?'Итоги':'Дальше'}</button></div>`;
+        $('#gfoot').innerHTML=`<div class="foot-in"><div class="fb">${mascot(win?'happy':'encourage',win?'m-jump':'m-shake')}<div><div class="t">${win?(hinted?'Угадали с подсказкой':'Угадали!'):'Не вышло'}</div><div class="d">${spk(w.a,'sm')} <span class="a">${esc(w.a)}</span> — ${esc(w.m)}</div></div></div><button class="btn ${win?'good':'bad'}" id="gnext">${round>=words.length?'Итоги':'Дальше'}</button></div>`;
         $('#gnext').onclick=startRound;$('#gnext').focus()}
       else{foot();bindHint()}}
     G.key=k=>press(k,false);
