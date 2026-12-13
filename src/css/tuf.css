@@ -702,14 +702,14 @@ button.ach:active{transform:translateY(2px)}
 .unit.alpha{gap:18px}
 .step,.unit.step{background:color-mix(in srgb,var(--surface) 45%,var(--bg));border-radius:24px;padding:16px 18px;display:flex;flex-direction:column;gap:0}
 .sp-h{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--muted)}
-.sp-l{font-family:var(--f-display);font-weight:800;font-size:15px;letter-spacing:2px;color:color-mix(in srgb,var(--muted) 70%,var(--bg))}
+.sp-l{font-family:var(--f-display);font-weight:800;font-size:15px;letter-spacing:2px;color:var(--muted)}
 .step h3,.unit.step h3{margin:2px 0 10px;font-size:21px;font-weight:800;line-height:1.2}
 .sp-d{margin:-6px 0 10px;font-size:14px;color:var(--muted);line-height:1.4}
 .sp-side{display:flex;gap:6px}
 .units .nodes{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:0}
 .units .node{display:flex;flex-direction:row;align-items:center;gap:14px;width:100%;padding:0;border:0;background:none;font:inherit;color:var(--ink);text-align:left;position:relative;transform:none}
 .units .node:not(:last-child)::after{content:"";position:absolute;left:22px;top:100%;width:4px;height:14px;border-radius:2px;background:var(--stone)}
-.units .node .stone{width:48px;height:48px;flex:none;font-size:22px;font-family:var(--f-display);font-weight:800;background:var(--sunk);color:color-mix(in srgb,var(--muted) 80%,var(--sunk));box-shadow:0 4px 0 var(--stone);animation:none}
+.units .node .stone{width:48px;height:48px;flex:none;font-size:22px;font-family:var(--f-display);font-weight:800;background:var(--sunk);color:var(--muted);box-shadow:0 4px 0 var(--stone);animation:none}
 .units .node .stone.w{font-size:13px}
 .units .node .stone::after,.units .node .stone::before{display:none}
 .units .node .stone .i{width:20px;height:20px}
@@ -758,10 +758,11 @@ button.ach:active{transform:translateY(2px)}
 .gshow .gcard[data-g="memo"]{--g1:#3F5A8A;--g2:#283D60}
 .gshow .gcard[data-g="odd"]{--g1:#8A2D5E;--g2:#5A1A3D}
 .gshow .gcard[data-g="spell"]{--g1:#9A4A16;--g2:#6A300A}
-.gshow .gcard .gart{position:absolute;right:-6px;top:-14px;width:auto;min-height:0;background:none;font-family:var(--f-display);font-weight:800;font-size:92px;line-height:1.1;opacity:.16;color:#fff;border-radius:0;box-shadow:none}
+.gshow .gcard .gart{position:absolute;right:0;top:-14px;width:auto;min-height:0;background:none;font-family:var(--f-display);font-weight:800;font-size:92px;line-height:1.1;opacity:.16;color:#fff;border-radius:0;box-shadow:none}
 .gshow .gcard .mascot{width:64px;height:64px;position:relative}
 .gshow .gtx{position:relative;flex:1;gap:2px;width:100%}
 .gshow .gtx b{font-size:17px;color:#fff}
 .gshow .gtx span{font-size:13px;line-height:1.3;color:rgb(255 255 255/.88)}
 .gshow .gtx .gbest{margin-top:auto;padding-top:0;font-size:12px;font-weight:700;color:#FFD9A0}
 @media (min-width:700px){.gshow .games{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.unit.step .guide{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:6px 10px;font:inherit;font-weight:700;font-size:13px}
