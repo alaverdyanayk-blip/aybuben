@@ -1,23 +1,18 @@
 /* Новогоднее оформление (временное, см. js/newyear.js) */
-.hero.ny .ny-snow{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(to left,#000 30%,rgb(0 0 0/.22) 72%);mask-image:linear-gradient(to left,#000 30%,rgb(0 0 0/.22) 72%)}
+.hero.ny .ny-snow{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(to left,#000 22%,transparent 46%);mask-image:linear-gradient(to left,#000 22%,transparent 46%)}
 .hero.ny .ny-snow::before,.hero.ny .ny-snow::after{content:"";position:absolute;inset:0;pointer-events:none}
-.hero.ny .ny-snow::before{opacity:.85;background-size:170px 170px;animation:ny-fall 16s linear infinite;
-  background-image:radial-gradient(2.6px 2.6px at 12% 18%,#fff 50%,transparent 55%),radial-gradient(2px 2px at 46% 8%,#fff 50%,transparent 55%),radial-gradient(3px 3px at 78% 34%,#fff 50%,transparent 55%),radial-gradient(2px 2px at 28% 52%,#fff 50%,transparent 55%),radial-gradient(2.6px 2.6px at 62% 70%,#fff 50%,transparent 55%),radial-gradient(2px 2px at 90% 84%,#fff 50%,transparent 55%),radial-gradient(2.4px 2.4px at 8% 88%,#fff 50%,transparent 55%)}
-.hero.ny .ny-snow::after{opacity:.45;background-size:110px 110px;animation:ny-fall2 24s linear infinite;
-  background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff 50%,transparent 55%),radial-gradient(1.5px 1.5px at 70% 12%,#fff 50%,transparent 55%),radial-gradient(1.2px 1.2px at 50% 66%,#fff 50%,transparent 55%),radial-gradient(1.5px 1.5px at 86% 58%,#fff 50%,transparent 55%)}
+.hero.ny .ny-snow::before{opacity:.8;background-size:150px 170px;animation:ny-fall 18s linear infinite;
+  background-image:radial-gradient(2px 2px at 30% 18%,#fff 50%,transparent 55%),radial-gradient(1.6px 1.6px at 72% 52%,#fff 50%,transparent 55%),radial-gradient(1.8px 1.8px at 18% 84%,#fff 50%,transparent 55%)}
+.hero.ny .ny-snow::after{display:none}
 @keyframes ny-fall{to{background-position:24px 170px}}
-@keyframes ny-fall2{to{background-position:-16px 110px}}
 @media (prefers-reduced-motion:reduce){.hero.ny .ny-snow::before,.hero.ny .ny-snow::after{animation:none}}
 /* a: снежная шапка на верхнем крае карточки */
 .hero.ny .ny-cap{position:absolute;top:-7px;left:10px;right:10px;width:calc(100% - 20px);height:20px;pointer-events:none;filter:drop-shadow(0 2px 1.5px rgb(0 0 0/.16))}
-/* снег по всему экрану: редкие снежинки с лёгкой серо-голубой каймой, чтобы были видны и на светлом фоне */
-#ny-screen{position:fixed;inset:0;z-index:26;pointer-events:none;overflow:hidden}
-#ny-screen::before,#ny-screen::after{content:"";position:absolute;inset:0}
-#ny-screen::before{opacity:.9;background-size:230px 260px;animation:ny-fall-s 18s linear infinite;
-  background-image:radial-gradient(circle at 14% 12%,#fff 2.2px,rgb(150 170 200/.55) 3px,transparent 3.6px),radial-gradient(circle at 58% 6%,#fff 1.8px,rgb(150 170 200/.5) 2.6px,transparent 3.2px),radial-gradient(circle at 86% 38%,#fff 2.6px,rgb(150 170 200/.55) 3.4px,transparent 4px),radial-gradient(circle at 34% 58%,#fff 1.8px,rgb(150 170 200/.5) 2.6px,transparent 3.2px),radial-gradient(circle at 70% 78%,#fff 2.2px,rgb(150 170 200/.55) 3px,transparent 3.6px),radial-gradient(circle at 6% 86%,#fff 1.6px,rgb(150 170 200/.5) 2.4px,transparent 3px)}
-#ny-screen::after{opacity:.6;background-size:170px 190px;animation:ny-fall-s2 26s linear infinite;
-  background-image:radial-gradient(circle at 24% 26%,#fff 1.4px,rgb(150 170 200/.45) 2.1px,transparent 2.6px),radial-gradient(circle at 76% 14%,#fff 1.2px,rgb(150 170 200/.45) 1.9px,transparent 2.4px),radial-gradient(circle at 48% 70%,#fff 1.4px,rgb(150 170 200/.45) 2.1px,transparent 2.6px),radial-gradient(circle at 90% 62%,#fff 1.2px,rgb(150 170 200/.45) 1.9px,transparent 2.4px)}
-@keyframes ny-fall-s{to{background-position:30px 260px}}
-@keyframes ny-fall-s2{to{background-position:-20px 190px}}
-@media (prefers-reduced-motion:reduce){#ny-screen::before,#ny-screen::after{animation:none}}
+/* снег по всему экрану: только на фоне, под карточками и текстом (разбор Дизайнера 13.12), втрое реже и мельче */
+#ny-screen{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#app{position:relative;z-index:1}
+#ny-screen::before{content:"";position:absolute;inset:0;opacity:.85;background-size:260px 300px;animation:ny-fall-s 20s linear infinite;
+  background-image:radial-gradient(circle at 16% 14%,#fff 1.6px,rgb(150 170 200/.5) 2.3px,transparent 2.8px),radial-gradient(circle at 74% 46%,#fff 1.4px,rgb(150 170 200/.5) 2.1px,transparent 2.6px),radial-gradient(circle at 38% 82%,#fff 1.2px,rgb(150 170 200/.45) 1.9px,transparent 2.4px)}
+@keyframes ny-fall-s{to{background-position:30px 300px}}
+@media (prefers-reduced-motion:reduce){#ny-screen::before{animation:none}}
 body.locked #ny-screen,body.locked .hero.ny .ny-snow{display:none}
