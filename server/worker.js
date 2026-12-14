@@ -14,7 +14,7 @@
 // remind — открыли приложение кнопкой под напоминанием (p — тип напоминания);
 // nt_ask / nt_yes / nt_no — Циро предложил напоминания / согласились / отказались (p — какой раз спрашивал);
 // channel — нажали ссылку на канал (p — откуда: news / profile)
-const EVENTS = new Set(['open', 'lesson', 'lesson_first', 'practice', 'fail', 'game', 'phrase', 'remind', 'nt_ask', 'nt_yes', 'nt_no', 'channel', 'share', 'place', 'story', 'dq']);
+const EVENTS = new Set(['open', 'lesson', 'lesson_first', 'practice', 'fail', 'game', 'phrase', 'remind', 'nt_ask', 'nt_yes', 'nt_no', 'nt_later', 'channel', 'share', 'place', 'story', 'dq']);
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, day TEXT NOT NULL, uid TEXT NOT NULL, ev TEXT NOT NULL, p TEXT, src TEXT);
 CREATE INDEX IF NOT EXISTS ev_day ON events(day, ev);
@@ -153,7 +153,10 @@ async function userSync(req, env) {
   await env.DB.prepare('INSERT INTO notify(uid,enabled,tz,upd,first) VALUES(?,0,?,?,?) ON CONFLICT(uid) DO NOTHING').bind(uid, tz, Date.now(), today(Date.now() + tz * 6e4)).run();
   // краткий прогресс для содержательных напоминаний: сколько букв и уроков, как называется следующий урок, сколько пора повторить
   const bi = body.info && typeof body.info === 'object' ? body.info : null;
-  const info = bi ? JSON.stringify({ l: int(bi.l, 0, 39) || 0, d: int(bi.d, 0, 999) || 0, due: int(bi.due, 0, 999) || 0, nx: cleanTitle(bi.nx) }) : null;
+  // cur — начатый и не законченный урок: название, буква, на которой остановился, сколько заданий осталось, когда вышел
+  const bc = bi && bi.cur && typeof bi.cur === 'object' ? bi.cur : null, cat = bc ? int(bc.at, Date.now() - 3 * 864e5, Date.now() + 3e5) : null;
+  const cur = bc && cat ? { t: cleanTitle(bc.t), k: typeof bc.k === 'string' && /^([\u0531-\u0556]|\u0548\u0582)$/.test(bc.k) ? bc.k : '', n: int(bc.n, 1, 40) || 1, at: cat } : undefined;
+  const info = bi ? JSON.stringify({ l: int(bi.l, 0, 39) || 0, d: int(bi.d, 0, 999) || 0, due: int(bi.due, 0, 999) || 0, nx: cleanTitle(bi.nx), cur }) : null;
   // ежедневные данные: часовой пояс, обычное время занятий, серия, день последнего занятия
   await env.DB.prepare(`UPDATE notify SET tz=?, auto_hour=COALESCE(?,auto_hour), streak=?,
     ignored=CASE WHEN ? IS NOT NULL AND (last_day IS NULL OR ?>last_day) THEN 0 ELSE ignored END,
@@ -190,7 +193,7 @@ async function ensureWebhook(env, origin, force) {
   if (r.ok) hookOk = true;
   if (r.ok) await env.DB.prepare("INSERT INTO meta(k,v) VALUES('webhook',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(want).run();
 }
-const KB = (env, type) => ({ inline_keyboard: [[{ text: 'Заниматься 2 минуты', web_app: { url: appUrl(env) + (type ? '?r=' + type : '') + '#go' } }], [{ text: 'Реже', callback_data: 'less' }, { text: 'Не напоминать', callback_data: 'off' }]] });
+const KB = (env, type) => ({ inline_keyboard: [[{ text: type === 'left' ? 'Продолжить урок' : 'Заниматься 2 минуты', web_app: { url: appUrl(env) + (type ? '?r=' + type : '') + '#go' } }], [{ text: 'Реже', callback_data: 'less' }, { text: 'Не напоминать', callback_data: 'off' }]] });
 async function botHook(req, env, sec) {
   if (!env.BOT_TOKEN || !safeEq(sec, await hookSecret(env)) || !safeEq(req.headers.get('X-Telegram-Bot-Api-Secret-Token') || '', sec)) return new Response('no', { status: 403 });
   const up = await readBody(req); if (!up) return new Response('ok');
@@ -264,7 +267,18 @@ const MSG = {
     ['j24', 'happy', 'Две минуты армянского — и можно с чистой совестью идти есть долму.'],
     ['j25', 'think', 'Бабушка на выходных спросит, как успехи. Давай, чтобы было что ответить.']
   ],
+  /* Напоминания строим вокруг огонька и личного прогресса (план удержания 14.12): про серию открывают ~80%, шутки ~10%.
+     Шутки остаются изредка: один день из четырёх. {l} — сколько букв знает, {r} — сколько осталось до конца алфавита, {nx} — следующий урок. */
+  prog: [
+    ['p1', 'happy', 'Ты знаешь уже {l} из 39. Следующий урок «{nx}»: три минуты, и букв станет больше.', 'Ты знаешь уже {l} из 39. Ещё урок, и букв станет больше.', 'abc'],
+    ['p2', 'think', 'До конца армянского алфавита осталось {r}. Сегодня по плану «{nx}».', 'До конца армянского алфавита осталось {r}. Один урок сегодня?', 'abc'],
+    ['p3', 'wink', 'Урок «{nx}» уже открыт и ждёт. Это быстрее, чем заварить чай.', 'Следующий урок уже открыт и ждёт. Это быстрее, чем заварить чай.'],
+    ['p4', 'think', 'Пара старых карточек просится на повторение. Три минуты, и всё снова на месте.', '', 'due'],
+    ['p5', 'happy', '{l} из 39 уже твои. Ещё немного, и ты прочитаешь первую вывеску в Ереване сам.', '', 'abc']
+  ],
   streak: [
+    ['s4', 'miss', 'Огонёк горит {n} 🔥 Один урок сегодня, и он не погаснет.'],
+    ['s5', 'wow', 'Огонёк {n} 🔥 ждёт тебя. Ты уже знаешь {l} из 39, сегодня можно ещё.', '', 'abc'],
     ['s1', 'wow', 'Серия {n} 🔥 сгорит в полночь. Как шашлык, если отойти от мангала.'],
     ['s2', 'think', 'Если серия сгорит, я расскажу маме. Серия: {n} 🔥'],
     ['s3', 'sad', 'Ты {n} держался. Не будь как тот родственник, который «завтра точно позвонит».']
@@ -276,16 +290,22 @@ const MSG = {
     ['n2', 'wink', 'Бабушка спросила, сколько букв ты знаешь. Я сказал: {l}. Давай завтра скажу больше — урок «{nx}» ждёт.', 'Бабушка спросила, сколько букв ты знаешь. Я сказал: {l}. Давай завтра скажу больше.'],
     ['n3', 'think', 'Третий день — самый трудный. Дядя на третий день бросил зарядку. Не будь как дядя: «{nx}» — и ты снова в деле.', 'Третий день — самый трудный. Дядя на третий день бросил зарядку. Не будь как дядя.']
   ],
-  /* Нажал «Старт», но первый урок так и не прошёл */
+  /* Нажал «Старт», но урок так и не начал (план удержания 14.12: прежние тексты открывали 2 из 52) */
   new0: [
-    ['z1', 'happy', 'Первый урок — три минуты и четыре буквы. После него ты прочитаешь своё первое слово по-армянски.'],
-    ['z2', 'think', 'Я всё ещё жду у первой буквы. Она называется «айб», и с неё начинается всё.'],
-    ['z3', 'wink', 'Три минуты — и ты прочитаешь первые армянские буквы. Бабушка оценит.']
+    ['z1', 'happy', 'Первый урок: 4 буквы и 3 минуты. В конце ты сам напишешь армянскую букву пальцем.'],
+    ['z2', 'miss', 'Я приготовил тебе первую букву, Ա. С неё начинается весь алфавит. Заглянешь на три минуты?'],
+    ['z3', 'wink', 'Через три минуты ты будешь читать первые армянские буквы. Начнём?']
+  ],
+  /* Открыл урок и не закончил: пишем через пару часов, урок сохранён на том же месте. {k} — буква, на которой остановился, {n} — сколько заданий осталось */
+  left: [
+    ['c0', 'miss', 'Ты почти закончил первый урок! Мы остановились на букве {k}, осталось {n}. Ещё пара минут, и ты сам напишешь армянскую букву.', 'Ты почти закончил первый урок! Осталось {n}, это пара минут. Урок ждёт на том же месте.'],
+    ['c1', 'miss', 'Мы остановились на букве {k}. Осталось {n}, это пара минут. Урок сохранён, продолжим с того же места?', 'Урок «{t}» ждёт на том же месте. Осталось {n}, это пара минут.']
   ],
   back: [
+    ['b4', 'miss', 'Тебя не было {g}. Твои {l} из 39 никуда не делись. Начнём с короткого повторения?', '', 'abc'],
+    ['b5', 'miss', 'Я соскучился! Ты уже знаешь {l} из 39, давай их не забудем. Одна тренировка, три минуты.', '', 'abc'],
     ['b1', 'sad', 'Тебя не было {g}. Бабушка уже накрыла стол «на всякий случай».'],
-    ['b2', 'think', 'Я начал забывать твоё лицо. А ты — букву Ժ.'],
-    ['b3', 'sad', 'Мне пришлось одному доедать всю долму. Возвращайся.']
+    ['b3', 'miss', 'Мне пришлось одному доедать всю долму. Возвращайся.']
   ]
 };
 const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return n + ' ' + (m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c); };
@@ -312,17 +332,32 @@ function plan(row, now, news = []) {
   const age = row.first ? ddiff(row.first, day) : 99, fresh = age >= 1 && age <= 3;
   let info = null; try { info = row.info ? JSON.parse(row.info) : null; } catch (e) { }
   const began = !!row.last_day || !!(info && info.d > 0);
-  const type = !began ? (fresh ? 'new0' : 'joke') : (gap >= 3 && row.last_day) ? 'back' : (gap === 1 && (row.streak || 0) >= 3) ? 'streak' : (fresh && info && info.l > 0) ? 'new' : 'joke';
+  const used = (row.used || '').split(',').filter(Boolean), ignoredNow = row.last_sent && (!row.last_day || row.last_day < row.last_sent) ? ign + 1 : ign;
+  // Бросил урок на середине: через 2 часа (и не позже чем через 20) — письмо «мы остановились на букве …», по одному на каждый брошенный урок.
+  // Пока двух часов не прошло, обычное напоминание тоже не шлём: человек только что был в приложении.
+  const cur = info && info.cur && info.cur.at ? info.cur : null, curH = cur ? (now - cur.at) / 36e5 : -1, curId = cur ? 'c' + cur.at : '';
+  if (cur && curH >= 0 && curH < 2) return null;
+  if (cur && curH <= 20 && !used.includes(curId)) {
+    if (h < 9 || h > 22) return null;                                      // тихие часы 23:00–9:00
+    const pick = MSG.left[info.d > 0 ? 1 : 0], n = plural(cur.n || 1, 'задание', 'задания', 'заданий');
+    const text = (cur.k ? pick[2] : pick[3]).replace('{k}', cur.k).replace('{n}', n).replace('{t}', cur.t || 'Урок');
+    return { type: 'left', id: pick[0], mood: pick[1], text, day, ignoredNow, used: [curId, ...used.filter(x => x !== curId)].slice(0, 60).join(',') };
+  }
+  const l = (info && info.l) || 0, nx = info && info.nx ? cleanTitle(info.nx) : '';
+  const dayN = Math.floor(Date.parse(day + 'T00:00:00Z') / 864e5);
+  const type = !began ? (fresh ? 'new0' : 'joke') : (gap >= 3 && row.last_day) ? 'back' : (gap === 1 && (row.streak || 0) >= 2) ? 'streak'
+    : (fresh && l > 0) ? 'new' : (dayN % 4 === 0 || !info) ? 'joke' : 'prog';
   let hour = row.hour ?? row.auto_hour ?? 19;
   if (type === 'streak') hour = Math.max(hour, 19);                        // серия под угрозой — вечером
   hour = Math.min(22, Math.max(9, hour));                                  // тихие часы 23:00–9:00
   if (h !== hour) return null;
-  const used = (row.used || '').split(',').filter(Boolean), pool = MSG[type];
+  // у сообщений про прогресс пятое поле — условие: abc — алфавит ещё не пройден, due — есть что повторить
+  const fits = m => !m[4] || (m[4] === 'abc' ? l > 0 && l < 39 : (info && info.due) > 0);
+  const pool = MSG[type].filter(fits).length ? MSG[type].filter(fits) : MSG.joke;
   const pick = type === 'new' || type === 'new0' ? pool[age - 1] : pool.find(m => !used.includes(m[0])) || pool[Math.floor(Math.random() * pool.length)];
-  const nx = info && info.nx ? cleanTitle(info.nx) : '';
-  const text = (nx || !pick[3] ? pick[2] : pick[3]).replace('{nx}', nx).replace('{l}', plural((info && info.l) || 0, 'буква', 'буквы', 'букв'))
+  const text = (nx || !pick[3] ? pick[2] : pick[3]).replace('{nx}', nx).replace('{l}', plural(l, 'буква', 'буквы', 'букв')).replace('{r}', plural(39 - l, 'буква', 'буквы', 'букв'))
     .replace('{n}', plural(row.streak || 0, 'день', 'дня', 'дней')).replace('{g}', plural(Math.min(gap, 30), 'день', 'дня', 'дней'));
-  return { type, id: pick[0], mood: pick[1], text, day, ignoredNow: row.last_sent && (!row.last_day || row.last_day < row.last_sent) ? ign + 1 : ign, used: [pick[0], ...used.filter(x => x !== pick[0])].slice(0, 60).join(',') };
+  return { type, id: pick[0], mood: pick[1], text, day, ignoredNow, used: [pick[0], ...used.filter(x => x !== pick[0])].slice(0, 60).join(',') };
 }
 async function runReminders(env, now = Date.now()) {
   if (!env.BOT_TOKEN) return { sent: 0 };
@@ -374,7 +409,7 @@ async function gather(env) {
         SUM(CASE WHEN EXISTS(SELECT 1 FROM events e WHERE e.uid=s.uid AND e.ts>=s.ts AND e.ts<s.ts+86400000) THEN 1 ELSE 0 END) opened,
         SUM(CASE WHEN EXISTS(SELECT 1 FROM events e WHERE e.uid=s.uid AND e.ev IN ('lesson','practice','phrase') AND e.ts>=s.ts AND e.ts<s.ts+86400000) THEN 1 ELSE 0 END) studied
        FROM sent s WHERE day>=? GROUP BY type ORDER BY n DESC`, d30),
-    q("SELECT ev, COUNT(DISTINCT uid) n FROM events WHERE ev IN ('nt_ask','nt_yes','nt_no','remind','channel') AND day>=? GROUP BY ev", d30)
+    q("SELECT ev, COUNT(DISTINCT uid) n FROM events WHERE ev IN ('nt_ask','nt_yes','nt_no','nt_later','remind','channel') AND day>=? GROUP BY ev", d30)
   ]);
   const one = r => (r.results[0] || {}).n || 0;
   const series = (rows) => { const m = Object.fromEntries(rows.results.map(r => [r.day, r.n])); return Array.from({ length: 30 }, (_, i) => { const d = dayShift(t, i - 29); return [d, m[d] || 0]; }); };
@@ -443,8 +478,8 @@ table($('#fails'),D.fails.map(r=>({n:r.n,t:parseL(r.p).t})),['Урок','Раз'
 const GN={fall:'Буквопад',sprint:'Спринт',echo:'Эхо',memo:'Найди пары',odd:'Лишнее слово',spell:'Слово по буквам'},MN={letters:'буквы',words:'слова',w6:'6 пар',w8:'8 пар'};
 const PN={meet:'Знакомство',airport:'Аэропорт',taxi:'Такси',hotel:'Гостиница',street:'На улице',cafe:'Кафе',market:'Рынок',pharmacy:'Аптека и врач',help:'Экстренное'};
 table($('#phr'),(D.phr||[]).map(r=>{const [id,n]=String(r.p).split('-');return {n:r.n,u:r.u,t:(PN[id]||id)+(n?' · '+(n==='2'?'диалог':'фразы'):'')}}),['Ситуация','Пройдено','Людей'],r=>r.t);
-const RN={joke:'Шутка',streak:'Серия под угрозой',back:'Давно не было',new:'Новичок: первые дни',new0:'Новичок: ещё не начал',news:'Новость'},A=D.ask||{};
-$('#remsum').textContent='Включены у '+D.remOn+' · Циро предложил: '+(A.nt_ask||0)+' · согласились: '+(A.nt_yes||0)+' ('+pct(A.nt_yes||0,A.nt_ask||0)+') · отказались: '+(A.nt_no||0)+' · пришли по кнопке под сообщением: '+(A.remind||0)+' · перешли в канал из приложения: '+(A.channel||0);
+const RN={left:'Бросил урок',prog:'Прогресс',joke:'Шутка',streak:'Серия под угрозой',back:'Давно не было',new:'Новичок: первые дни',new0:'Новичок: ещё не начал',news:'Новость'},A=D.ask||{};
+$('#remsum').textContent='Включены у '+D.remOn+' · Циро предложил: '+(A.nt_ask||0)+' · согласились: '+(A.nt_yes||0)+' ('+pct(A.nt_yes||0,A.nt_ask||0)+') · отказались: '+(A.nt_no||0)+' · «не сейчас»: '+(A.nt_later||0)+' · пришли по кнопке под сообщением: '+(A.remind||0)+' · перешли в канал из приложения: '+(A.channel||0);
 (function(){const r=D.rem||[],el=$('#rem');if(!r.length){el.innerHTML='<p class="empty">Пока ничего не отправлено.</p>';return}
  const tot=r.reduce((a,x)=>({n:a.n+x.n,opened:a.opened+x.opened,studied:a.studied+x.studied}),{n:0,opened:0,studied:0});
  const row=(t,x,b)=>'<tr><td>'+(b?'<b>'+t+'</b>':esc(t))+'</td><td class="n">'+x.n+'</td><td class="n">'+x.opened+' · '+pct(x.opened,x.n)+'</td><td class="n">'+x.studied+' · '+pct(x.studied,x.n)+'</td></tr>';

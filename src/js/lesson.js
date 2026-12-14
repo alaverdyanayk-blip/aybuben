@@ -7,12 +7,27 @@ function startPractice(){let items=[];
   if(items.length<10){const pool=LESSONS.filter(l=>S.done[l.id]);const src=pool.length?pool:[LESSONS[0]];let more=[];
     shuffle(src).slice(0,4).forEach(l=>more.push(...l.gen().filter(x=>x.type!=='teach'&&x.type!=='letter'&&x.type!=='trace')));items.push(...sample(more,10-items.length))}
   startLesson({id:'practice',t:'Тренировка',gen:()=>shuffle(items)},true)}
+/* Незаконченный урок (план удержания 14.12): после каждого задания урок сохраняется на устройстве.
+   Вышел или закрыл Телеграм, и в следующий раз урок продолжится с того же места. Хранится 3 дня, только обычные уроки пути. */
+const LSKEY='aybuben-ls',LS_TTL=3*864e5;
+function lsSave(){if(!LS||LS.practice||!LESSONS.includes(LS.lesson))return;
+  try{localStorage.setItem(LSKEY,JSON.stringify({id:LS.lesson.id,at:Date.now(),queue:LS.cur&&LS.state==='answer'?[LS.cur,...LS.queue]:LS.queue,all:LS.all,total:LS.total,done:LS.done,mistakes:LS.mistakes,wrong:[...LS.wrong],best:LS.best,el:Date.now()-LS.start,k:LS.lastL||''}))}catch(e){}}
+function lsGet(id){try{const s=JSON.parse(localStorage.getItem(LSKEY)||'null');
+  if(!s||Date.now()-s.at>LS_TTL||!s.queue||!s.queue.length||S.done[s.id]||!LESSONS.some(l=>l.id===s.id))return null;return id&&s.id!==id?null:s}catch(e){return null}}
+/* Телеграм свернули или закрыли посреди урока: сохранить и сразу сообщить серверу, чтобы Циро мог позвать обратно */
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&LS&&LS.state!=='end'&&LESSONS.includes(LS.lesson)){lsSave();syncU(true)}});
+function lsClear(){try{localStorage.removeItem(LSKEY)}catch(e){}}
+const lsLeft=s=>Math.max(1,s.total-s.done);
 function startLesson(lesson,practice){
   if($('#lesson'))return;   // уже открыт (двойное нажатие на «Начать»)
+  const sv=!practice&&LESSONS.includes(lesson)?lsGet(lesson.id):null;
+  if(sv)return openLesson(lesson,false,sv.queue,{all:sv.all,total:sv.total,done:sv.done,mistakes:sv.mistakes,wrong:new Set(sv.wrong||[]),best:sv.best||0,start:Date.now()-(sv.el||0),lastL:sv.k||''});
   const items=lesson.gen();
   if(!practice&&LESSONS.includes(lesson)&&lesson.id!=='ab1a'){const rv=dueKeys().filter(k=>!items.some(x=>x.item===k)).slice(0,2).map(reviewEx).filter(Boolean).map(x=>({...x,review:true}));
     if(rv.length)items.splice(Math.max(1,items.length-1),0,...rv)}
-  LS={lesson,practice,all:items.slice(),wrong:new Set(),queue:items.slice(),total:items.filter(x=>x.type!=='teach'&&x.type!=='letter'&&x.type!=='trace').length,done:0,mistakes:0,combo:0,best:0,start:Date.now(),cur:null,state:'answer'};
+  openLesson(lesson,practice,items,{})}
+function openLesson(lesson,practice,items,from){
+  LS=Object.assign({lesson,practice,all:items.slice(),wrong:new Set(),queue:items.slice(),total:items.filter(x=>x.type!=='teach'&&x.type!=='letter'&&x.type!=='trace').length,done:0,mistakes:0,combo:0,best:0,start:Date.now(),cur:null,state:'answer'},from,{queue:items.slice()});
   const el=document.createElement('div');el.className='lesson';el.id='lesson';
   el.innerHTML=`<div class="l-top"><button class="x" id="lquit" aria-label="Выйти из урока">✕</button><div class="prog"><i id="lprog" style="width:0"></i></div><span class="lcount" id="lcount"></span><span class="pill heart" id="lhearts"></span></div><div class="l-body"><div class="ex" id="ex"></div></div><div class="l-foot" id="lfoot"></div>`;
   $('#layer').appendChild(el);document.body.classList.add('locked');
@@ -20,16 +35,16 @@ function startLesson(lesson,practice){
   next();
 }
 function quitLesson(){
-  if(LS&&LS.done>0&&LS.state!=='end'){const s=sheet(`<div class="row">${mascot('sad')}<h3 style="flex:1">Выйти из урока? Прогресс этого урока не сохранится.</h3></div><div class="row"><button class="btn bad" id="qy">Выйти</button><button class="btn plain" data-close>Остаться</button></div>`);s.el.querySelector('#qy').onclick=()=>{s.close();closeLesson()};return}
+  if(LS&&LS.done>0&&LS.state!=='end'){const s=sheet(`<div class="row">${mascot('miss')}<h3 style="flex:1">${LESSONS.includes(LS.lesson)?`Выйти из урока? Осталось ${Math.max(1,LS.total-LS.done)} ${plural(Math.max(1,LS.total-LS.done),'задание','задания','заданий')}. В следующий раз продолжим с этого же места.`:'Выйти? Прогресс этой тренировки не сохранится.'}</h3></div><div class="row"><button class="btn bad" id="qy">Выйти</button><button class="btn plain" data-close>Остаться</button></div>`);s.el.querySelector('#qy').onclick=()=>{s.close();closeLesson()};return}
   closeLesson()}
 function stopTrace(){if(LS&&LS.tr){LS.tr.destroy();LS.tr=null}}
-function closeLesson(){stopTrace();const el=$('#lesson');el&&el.remove();if(!$('#layer').children.length)document.body.classList.remove('locked');LS=null;route()}
-function hudLesson(){$('#lprog').style.width=(LS.total?LS.done/LS.total*100:0)+'%';$('#lcount').textContent=LS.total?`${Math.min(LS.total,LS.done+1)} из ${LS.total}`:'';$('#lhearts').innerHTML=LS.practice?`${IC.heart}∞`:`${IC.heart}${S.hearts}`}
+function closeLesson(){stopTrace();const el=$('#lesson');el&&el.remove();if(!$('#layer').children.length)document.body.classList.remove('locked');LS=null;route();syncU(true)}
+function hudLesson(){$('#lprog').style.width=(LS.total?LS.done/LS.total*100:0)+'%';$('#lcount').textContent=LS.total?(LS.done>=LS.total?(LS.queue.length?'последнее':''):`осталось ${LS.total-LS.done}`):'';$('#lhearts').innerHTML=LS.practice?`${IC.heart}∞`:`${IC.heart}${S.hearts}`}
 function next(){
   hudLesson();
-  if(!LS.queue.length)return LS.lesson.place?finishPlacement():LS.lesson.story?finishStory():finishLesson();
+  if(!LS.queue.length){if(LESSONS.includes(LS.lesson))lsClear();return LS.lesson.place?finishPlacement():LS.lesson.story?finishStory():finishLesson()}
   if(!LS.practice&&S.hearts<=0)return failLesson();
-  stopTrace();const ex=LS.queue.shift();LS.cur=ex;LS.state='answer';LS.sel=null;
+  stopTrace();const ex=LS.queue.shift();LS.cur=ex;LS.state='answer';LS.sel=null;if(ex.type==='letter'&&ex.l)LS.lastL=ex.l.U;lsSave();
   const box=$('#ex');box.innerHTML='';$('#lfoot').className='l-foot';
   box.innerHTML=`<div class="combo">${LS.combo>=3?`<span class="chipf">${IC.flame}${LS.combo} подряд</span>`:''}</div>`;
   if(ex.type==='teach')renderTeach(ex,box);

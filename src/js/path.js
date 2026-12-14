@@ -18,29 +18,29 @@ function renderLearn(){
   const due=dueKeys().length,wl=wod?[...wod.a].length:0;
   const fresh=!S.xp&&!Object.keys(S.done).length;
   const curL=curIdx<0?null:LESSONS[curIdx],gl=Math.max(1,Math.round(S.goal/10)),dl=Math.min(gl,Math.floor(tx/10));
-  /* Новичок видит приветствие: кто такой Циро и один вопрос, с чего начать. Цель дня спрашиваем в конце первого урока (разбор Дизайнера 29.11, решение 1). */
+  /* Начатый, но не законченный урок: продолжим с того же места (план удержания 14.12) */
+  const sv=curL?lsGet(curL.id):null,svLeft=sv?`${lsLeft(sv)} ${plural(lsLeft(sv),'задание','задания','заданий')}`:'';
+  /* Новичок видит приветствие и одну большую кнопку «Начать». Тест для тех, кто знает буквы, — скромной ссылкой ниже (план удержания 14.12, п. 1). */
   const heroHtml=fresh?`<section class="hero welcome${nyHeroCls()}">${nyHeroFx()}
-    <div class="hero-tx"><div class="hy"><span class="hy-top"><b>Բարև!</b>${spk('Բարև','sm')}</span><span class="tr">Привет! Я Циро, армянский абрикос</span></div><p>Научу читать и писать по-армянски. Уроки короткие, по 3–5 минут.</p></div>
-    <button class="hero-ciro" id="ciro" aria-label="Циро, нажми — поздоровается">${mascot('happy','m-idle')}</button>
-    <div class="w-start"><span>Вы уже знаете армянские буквы?</span>
-     <button class="btn cta" id="cta">Нет, начать с нуля</button>
-     <button class="btn w-test" id="place">Знаю часть, пройти тест</button>
-     <small>Тест займёт пару минут и откроет знакомые уроки</small></div></section>`
+    <div class="hero-tx"><div class="hy"><span class="hy-top"><b>Բարև!</b>${spk('Բարև','sm')}</span><span class="tr">Привет! Я Циро, армянский абрикос</span></div><p>${sv?`Мы остановились${sv.k?` на букве <b class="arm">${esc(sv.k)}</b>`:''}. Осталось ${svLeft}, это пара минут.`:'Научу читать и писать по-армянски. Первый урок займёт 3 минуты.'}</p></div>
+    <button class="hero-ciro" id="ciro" aria-label="Циро, нажми — поздоровается">${mascot(sv?'miss':'happy','m-idle')}</button>
+    <div class="w-start">
+     <button class="btn cta" id="cta">${sv?'Продолжить урок':'Начать первый урок'}</button>
+     ${sv?'':'<button class="link w-test" id="place">Уже знаю буквы, пройти тест</button>'}</div></section>`
    :`<section class="hero hc tod-${g.tod}${nyHeroCls()}">${nyHeroFx()}
     <div class="hero-tx"><div class="hy"><span class="hy-top"><b>${g.hy}!</b>${spk(g.hy,'sm')}</span><span class="tr">${curL?esc(stepOf(curL)):g.tr}</span></div>${stt.mood!=='happy'?`<p>${stt.t}</p>`:''}</div>
     <button class="hero-ciro" id="ciro" aria-label="Циро, нажми — поздоровается">${mascot(stt.mood,'m-idle')}</button>
-    ${curL?`<div class="hc-next"><span class="hc-tile ${curL.g.length>2?'w':''}" aria-hidden="true">${esc(curL.g)}</span><span><small>Следующий урок</small><b>${esc(curL.t)}</b></span></div>`:''}
+    ${curL?`<div class="hc-next"><span class="hc-tile ${curL.g.length>2?'w':''}" aria-hidden="true">${esc(curL.g)}</span><span><small>${sv?`Урок начат · осталось ${svLeft}`:'Следующий урок'}</small><b>${esc(curL.t)}</b></span></div>`:''}
     <button class="btn cta" id="cta" aria-label="${esc(ctaLabel)}">${curIdx<0?'Тренировка':'Продолжить урок'}</button>
     <div class="goal"><div class="bar ${pct>=100?'good':''}" role="img" aria-label="Цель дня: ${dl} из ${gl} ${plural(gl,'урока','уроков','уроков')}"><i style="width:${pct}%"></i></div><b>Цель дня ${dl} из ${gl}</b></div></section>`;
-  let html=`<div class="home">${whatsNew()}${heroHtml}
+  let html=`<div class="home">${whatsNew()}${heroHtml}${fresh?'':`
    <div class="quick">
     ${wod?`<div class="qc wod" id="wod" role="button" tabindex="0" aria-label="Слово дня: послушать"><span class="qtx"><span class="lbl">Слово дня</span><span class="w arm ${wl>8?'xs':wl>5?'sm':''}">${esc(wod.a)}</span><span class="m">«${esc(wod.r)}» — ${esc(wod.m)}</span></span><span class="spk" data-say="${esc(wod.a)}" aria-hidden="true">${SPK_SVG}</span></div>`:`<div class="qc"><span class="lbl">Слово дня</span><span class="w">скоро</span><span class="m">появится после первых букв</span></div>`}
     ${S.xp?dqMini():''}
    </div>
    <button class="tile2 fact" id="fact">${mascot('think')}<span class="tx"><span class="lbl">Циро знает</span><span class="ft" id="fact-t">${FACTS[S.factI%FACTS.length]}</span><span class="more">Нажми — расскажу ещё</span></span></button>
    ${Object.keys(S.done).length?`<button class="prac-row" id="prac"><span class="pr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6M20 12a8 8 0 0 1-13.7 5.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M18.5 2.5v4.2h-4.2M5.5 21.5v-4.2h4.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pr-tx"><b>Тренировка</b><span>${due?`${due>30?'30+':due} ${plural(due,'слово','слова','слов')} пора повторить`:'10 заданий, +5 XP и сердце'}</span></span><span class="pr-go" aria-hidden="true">›</span></button>`:''}
-   ${S.xp?abcStrip():''}</div>
-  ${fresh?`<a class="box ch-row" href="${CHANNEL}" target="_blank" rel="noopener" data-ch-row><span class="ch-ico" aria-hidden="true">📣</span><span><b>Загляни в канал Циро</b><small>Там много интересного: новости, новые уроки и истории</small></span><span class="ch-go" aria-hidden="true">›</span></a>`:''}
+   ${S.xp?abcStrip():''}`}</div>
   <div class="units">`;
   const curUnit=curIdx<0?-1:LESSONS[curIdx].unit;
   /* Закрытые разделы дальше ближайшего — одной карточкой «Ещё N разделов впереди» (до нажатия «Показать все») */
@@ -58,14 +58,13 @@ function renderLearn(){
   {const sa=$('#steps-all');if(sa)sa.onclick=()=>{STEPS_ALL=true;const y=window.scrollY;renderLearn();window.scrollTo(0,y)}}
   document.querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>guideSheet(+b.dataset.guide));
   $('#ciro').onclick=()=>{bounce($('#ciro .mascot'));say(g.hy)};
-  $('#fact').onclick=()=>{S.factI=(S.factI+1)%FACTS.length;save();$('#fact-t').innerHTML=FACTS[S.factI];bounce($('#fact .mascot'))};
+  if($('#fact'))$('#fact').onclick=()=>{S.factI=(S.factI+1)%FACTS.length;save();$('#fact-t').innerHTML=FACTS[S.factI];bounce($('#fact .mascot'))};
   wireDq();
   const pb=$('#place');if(pb)pb.onclick=startPlacement;
   $('#cta').onclick=()=>{if(curIdx<0)return startPractice();if(hearts()>0)startLesson(LESSONS[curIdx],false);else lessonSheet(curIdx)};
   const pr=$('#prac');if(pr)pr.onclick=startPractice;
   const wd=$('#wod');if(wd){wd.onclick=()=>say(wod.a);wd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();say(wod.a)}}}
   wireNews();
-  {const ch=$('[data-ch-row]');if(ch)ch.addEventListener('click',()=>track('channel','welcome'))}   /* новичок видит канал до первого урока */
   {const ah=$('#ahead');if(ah)ah.onclick=()=>{AHEAD=true;const y=window.scrollY;renderLearn();window.scrollTo(0,y)}}
   document.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>{EXPANDED.add(+b.dataset.exp);const y=window.scrollY;renderLearn();window.scrollTo(0,y)});
   document.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{EXPANDED.delete(+b.dataset.col);const y=window.scrollY;renderLearn();window.scrollTo(0,y)});
@@ -76,7 +75,7 @@ const EXPANDED=new Set();let AHEAD=false,STEPS_ALL=false;   // «Показат�
 function lessonRow(l,curIdx){const gi=LESSONS.indexOf(l),open=unlocked(gi),done=S.done[l.id]||0,cur=gi===curIdx,upd=cur&&!done&&updGap(gi);
   const g=esc(l.g),cls=`node ${done?'done':open?'open':'lock'}${cur?' cur':''}`,lab=`${esc(l.t)}${open?'':' (закрыто)'}`;
   const stars=done?`<span class="lv" aria-hidden="true">${[0,1,2].map(i=>`<b class="${i<Math.min(3,done)?'on':''}"></b>`).join('')}</span>`:'';
-  if(cur)return `${upd?`<div class="ciro-say upd">${mascot('happy','m-idle')}<div class="bubble"><p><b>Я обновился!</b> Здесь есть новенькое, пройдите этот урок.</p></div></div>`:''}<button class="${cls}" data-l="${gi}" aria-label="${lab}"><span class="stone ${l.g.length>2?'w':''}">${g}</span><span class="nd-tx"><small>Сейчас</small><b>${esc(l.t)}</b>${stars}</span><span class="nd-go">${done?'Повторить':'Начать'}</span></button>`;
+  if(cur)return `${upd?`<div class="ciro-say upd">${mascot('happy','m-idle')}<div class="bubble"><p><b>Я обновился!</b> Здесь есть новенькое, пройдите этот урок.</p></div></div>`:''}<button class="${cls}" data-l="${gi}" aria-label="${lab}"><span class="stone ${l.g.length>2?'w':''}">${g}</span><span class="nd-tx"><small>Сейчас</small><b>${esc(l.t)}</b>${stars}</span><span class="nd-go">${done?'Повторить':lsGet(l.id)?'Дальше':'Начать'}</span></button>`;
   return `<button class="${cls}" data-l="${gi}" aria-label="${lab}"><span class="stone ${l.g.length>2?'w':''}">${g}</span><span class="nd-tx"><b>${esc(l.t)}</b>${stars}</span></button>`}
 /* Алфавит по шагам: пройденный шаг одной строкой, текущий и следующий открыты, дальние — одной карточкой «Ещё N шагов» */
 function alphaSteps(u,curIdx){const steps=[];u.lessons.forEach(l=>{if(l.sub||!steps.length)steps.push({sub:l.sub,ls:[]});steps[steps.length-1].ls.push(l)});

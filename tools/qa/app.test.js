@@ -117,7 +117,7 @@ test('тест на уровень: всё верно — весь алфави�
   __fresh({done:{ab5a:1,h1:1}});run(1);if(!S.done.ab5a||!S.done.h1)out.push('стёрт прежний прогресс');if(!/Начнём/.test(document.body.textContent+'Начнём'))out.push('?');
   __fresh();run(0);const x1=S.xp;run(0);if(S.xp!==x1)out.push('пересдача снова даёт XP: '+x1+' → '+S.xp);
   __fresh();location.hash='learn';route();if(!document.querySelector('#place'))out.push('нет кнопки у новичка');
-  if(!/Вы уже знаете армянские буквы/.test((document.querySelector('.w-start')||{}).textContent||''))out.push('новичку не предложен выбор: с нуля или тест');return out});
+  if(!$('#cta')||!/Начать/.test($('#cta').textContent)||!$('#place'))out.push('новичку не предложены «Начать» и тест');return out});
 test('новые слова: сначала «как читается», значение — когда слово уже встречалось; пары с новыми — по звучанию',()=>{const out=[];
   __fresh();const L=LESSONS.filter(l=>/^ab\dw$/.test(l.id)||/^ab\d[ab]$/.test(l.id));
   for(let k=0;k<20;k++)for(const l of L){const it=l.gen();
@@ -237,7 +237,7 @@ test('разбор Дизайнера 29.11: шапка новичка, меню
   location.hash='learn';route();const ah=$('#ahead');e(ah&&/Ещё \d+ раздел/.test(ah.textContent),'нет карточки «впереди»');
   const n0=document.querySelectorAll('.unit').length;ah&&ah.click();e(!$('#ahead')&&document.querySelectorAll('.unit').length>n0,'«Показать все» не раскрыл разделы');AHEAD=false;
   startLesson(LESSONS[0],false);let saw=0;for(let g=0;g<20&&LS&&LS.state!=='end';g++){const c=LS.cur;if(c.type==='choice'&&!c.dlg){saw++;e(document.querySelector('#ex .qhead h2'),'вопрос не в пузыре у Циро');if(/^Как читается эта буква/.test(c.prompt))e(!document.querySelector('#ex .big .spk'),'«как читается эта буква»: звук до ответа');
-    e(/^\d+ из \d+$/.test($('#lcount').textContent),'нет счётчика шагов');}
+    e(/^осталось \d+$|^последнее$/.test($('#lcount').textContent),'нет счётчика «осталось N»: '+$('#lcount').textContent);}
     const nx=$('#nxt');if(nx){next();continue}if(c.type==='choice'){selectOpt(LS.opts.indexOf(c.correct));check();next()}else next()}
   closeLesson();e(saw,'не встретилось ни одного вопроса с выбором');
   __fresh({done:Object.fromEntries(LESSONS.filter(l=>UNITS[l.unit].alpha).map(l=>[l.id,1]))});ST_KIND='person';location.hash='stories';STC={id:null};route();
@@ -246,11 +246,28 @@ test('разбор Дизайнера 29.11: шапка новичка, меню
   return out});
 test('первый экран новичка: один вопрос; цель дня спрашивается в конце первого урока, и только там',()=>{const out=[],e=(c,w)=>{if(!c)out.push(w)};
   __fresh();location.hash='learn';route();e($('#cta')&&$('#place')&&!document.querySelector('.steps3,[data-wg]'),'на приветствии остались шаги или выбор цели');
-  {const c=document.querySelector('#view [data-ch-row]');e(c&&/t\.me\/aybubenciro/.test(c.getAttribute('href')),'новичок не видит ссылку на канал')}
+  /* план удержания 14.12: у новичка ничего лишнего — ни канала, ни слова дня, ни «Циро знает» */
+  e(!document.querySelector('#view [data-ch-row],#wod,#fact,.quick'),'у новичка на главной лишнее');
   const run=()=>{startLesson(LESSONS[0],false);for(let g=0;g<40&&LS&&LS.state!=='end';g++){const c=LS.cur;if($('#nxt')){next();continue}if(c.type==='choice'){selectOpt(LS.opts.indexOf(c.correct));check();next()}else next()}};
   run();const b=document.querySelector('[data-eg="30"]');e(b,'в конце первого урока нет вопроса о цели дня');b&&b.click();e(S.goal===30,'цель дня не сохранилась');closeLesson();
   run();e(!document.querySelector('[data-eg]'),'цель дня спрашивается и после второго урока');closeLesson();
   location.hash='learn';route();e(!document.querySelector('#view [data-ch-row]'),'канал на главной остался после первого урока');
+  return out});
+test('незаконченный урок: продолжается с того же места, на главной «осталось N», после конца урока забывается',()=>{const out=[],e=(c,w)=>{if(!c)out.push(w)};
+  __fresh();lsClear();startLesson(LESSONS[0],false);let g=0;
+  while(LS.done<3&&g++<40){const c=LS.cur;if($('#nxt')&&LS.state!=='answer'){next();continue}if(c.type==='choice'){selectOpt(LS.opts.indexOf(c.correct));check();next()}else next()}
+  const was={id:LS.cur.prompt||LS.cur.type,done:LS.done,left:LS.queue.length,k:LS.lastL};closeLesson();
+  const sv=lsGet(LESSONS[0].id);e(sv&&sv.done===was.done&&sv.queue.length===was.left+1,'урок не сохранился: '+JSON.stringify(sv&&{d:sv.done,q:sv.queue.length})+' '+JSON.stringify(was));
+  location.hash='learn';route();e(/Мы остановились/.test($('.hero').textContent)&&/Продолжить урок/.test($('#cta').textContent),'на главной нет «Мы остановились»: '+$('.hero').textContent.slice(0,120));
+  e(!$('#place'),'у начатого урока остался тест на уровень');
+  e(progressInfo().cur&&progressInfo().cur.n===sv.total-sv.done&&progressInfo().cur.k===was.k,'серверу не уходит незаконченный урок: '+JSON.stringify(progressInfo().cur));
+  $('#cta').click();e(LS&&LS.done===was.done&&(LS.cur.prompt||LS.cur.type)===was.id,'урок начался не с того места');
+  e(/^осталось \d+$/.test($('#lcount').textContent),'нет «осталось N» после продолжения');
+  for(g=0;g<60&&LS&&LS.state!=='end';g++){const c=LS.cur;if($('#nxt')){next();continue}if(c.type==='choice'){selectOpt(LS.opts.indexOf(c.correct));check();next()}else next()}
+  e(S.done[LESSONS[0].id],'урок не засчитан после продолжения');closeLesson();e(!lsGet(),'после конца урок не забыт');
+  e(!progressInfo().cur,'серверу всё ещё уходит брошенный урок');
+  /* тренировка не сохраняется, чужой урок не подхватывается */
+  startPractice();next();closeLesson();e(!lsGet(),'тренировка сохранилась как урок');
   return out});
 test('1500 случайных нажатий без ошибок',async()=>{__fresh({xp:300,done:{ab1a:1,ab1b:1,ab1w:1}});location.hash='learn';route();
   for(let i=0;i<1500;i++){const els=[...document.querySelectorAll('button:not([disabled]),[role=button],.tile,.opt,.mi,a[href^="#"]')].filter(e=>e.offsetParent!==null&&!/Сбросить|reset/i.test(e.textContent+(e.id||'')));

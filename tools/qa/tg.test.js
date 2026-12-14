@@ -47,17 +47,19 @@ test('«Да» не отменяется медленным старым отв�
   await p.evaluate(()=>{startLesson(LESSONS[0],false);return __solveAll()});await p.waitForTimeout(150);
   await p.evaluate(()=>document.querySelector('[data-nt="1"]').click());await p.waitForTimeout(3200);   // старый ответ «выключено» пришёл после «Да»
   const n=await p.evaluate(()=>S.notif);if(!n||!n.on)out.push('напоминания выключились: '+JSON.stringify(n));if(n&&n.off)out.push('помечено «выключил сам»');return out.concat(p.errs)});
-test('не ответил — спрашивает не больше трёх раз, третий раз предупреждает; потом один шанс при серии 3 дня',async b=>{const out=[],p=await page(b);
-  const res=await p.evaluate(()=>{const r=[];for(let i=0;i<5;i++){startLesson(LESSONS[i],false);__solveAll();const x=document.getElementById('ask-nt');r.push(x?x.dataset.ask+(/Больше спрашивать не буду/.test(x.textContent)?'!':''):'-');
-      if(i===0){/* экран итогов перерисовался — счёт не должен удвоиться */document.getElementById('ex').insertAdjacentHTML('beforeend',askNotif())}closeLesson()}return {r:r.join(','),n:S.ntAsk}});
-  if(res.r!=='1,1,1!,-,-')out.push('показы: '+res.r+' (ждали 1,1,1!,-,-)');if(res.n!==3)out.push('счётчик '+res.n);
+test('не ответил — спрашивает не чаще раза в день и не больше трёх раз; потом один шанс при серии 3 дня',async b=>{const out=[],p=await page(b);
+  /* план удержания 14.12: не чаще раза в день — второй урок того же дня без вопроса, на следующий день спрашивает снова */
+  const res=await p.evaluate(()=>{const r=[],yday=()=>{const x=new Date();x.setDate(x.getDate()-1);return dstr(x)};for(let i=0;i<6;i++){startLesson(LESSONS[i],false);__solveAll();const x=document.getElementById('ask-nt');r.push(x?x.dataset.ask:'-');
+      if(i===0){/* экран итогов перерисовался — счёт не должен удвоиться */document.getElementById('ex').insertAdjacentHTML('beforeend',askNotif())}closeLesson();if(i!==0)S.ntAskDay=yday()}return {r:r.join(','),n:S.ntAsk}});
+  if(res.r!=='1,-,1,1,-,-')out.push('показы: '+res.r+' (ждали 1,-,1,1,-,-)');if(res.n!==3)out.push('счётчик '+res.n);
   if(ev(p,'nt_ask').length!==3)out.push('событий nt_ask: '+ev(p,'nt_ask').length);
   const k2=await p.evaluate(()=>{S.streak=2;S.lastDay=(()=>{const x=new Date();x.setDate(x.getDate()-1);return dstr(x)})();save();const r=[];for(let i=5;i<7;i++){startLesson(LESSONS[i],false);__solveAll();const x=document.getElementById('ask-nt');r.push(x?x.dataset.ask:'-');closeLesson()}return r.join(',')});
-  if(k2!=='2,-')out.push('при серии 3 дня: '+k2+' (ждали 2,-)');return out.concat(p.errs)});
-test('отказался → при серии 3 дня спрашивает ещё раз, потом больше никогда',async b=>{const out=[],p=await page(b,{st:{v:3,xp:100,done:{ab1a:1},streak:2,best:2,lastDay:d(-1),notif:{on:false,freq:1,hour:null}}});
+  if(k2!=='2,-')out.push('при серии 3 дня: '+k2+' (ждали 2,-)');
+  if(!/Да, в это время/.test(await p.evaluate(()=>{startLesson(LESSONS[0],false);S.ntAsk=0;S.notif=undefined;S.ntAskDay='';return askNotif()})))out.push('нет кнопки «Да, в это время»');return out.concat(p.errs)});
+test('отказался → при серии 3 дня спрашивает ещё раз, «Не сейчас» — и больше никогда',async b=>{const out=[],p=await page(b,{st:{v:3,xp:100,done:{ab1a:1},streak:2,best:2,lastDay:d(-1),notif:{on:false,freq:1,hour:null}}});
   await p.evaluate(()=>{startLesson(LESSONS[1],false);return __solveAll()});await p.waitForTimeout(200);
   const a=await p.evaluate(()=>{const x=document.getElementById('ask-nt');return x&&x.dataset.ask});if(a!=='2')out.push('второго вопроса нет: '+a);
-  await p.evaluate(()=>document.querySelector('[data-nt="0"]').click());
+  await p.evaluate(()=>document.querySelector('[data-nt="2"]').click());await p.waitForTimeout(300);if(!ev(p,'nt_later').length)out.push('нет события nt_later');
   await p.evaluate(()=>{closeLesson();startLesson(LESSONS[2],false);return __solveAll()});await p.waitForTimeout(200);
   if(await p.evaluate(()=>!!document.getElementById('ask-nt')))out.push('спросил в третий раз');return out.concat(p.errs)});
 test('кто выключил напоминания сам — того не спрашивает',async b=>{const out=[],p=await page(b,{serverOn:true,st:{v:3,xp:100,done:{ab1a:1},streak:5,best:5,lastDay:d(-1),notif:{on:true,freq:1,hour:null}}});

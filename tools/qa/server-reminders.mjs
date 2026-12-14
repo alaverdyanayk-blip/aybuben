@@ -20,7 +20,20 @@ let p=P({first:D(-1),last_day:D(-1),info:JSON.stringify({l:4,d:1,nx:'Буквы 
 ok(p&&p.type==='new'&&p.id==='n1'&&p.text.includes('4 буквы из 39')&&p.text.includes('«Буквы Ս Ր Ու»'),'новичок, день 1: '+(p&&p.text));
 p=P({first:D(-2),last_day:D(-1),info:JSON.stringify({l:7,d:2,nx:'Первые слова'})});ok(p&&p.id==='n2'&&p.text.includes('7 букв'),'день 2: '+(p&&p.text));
 p=P({first:D(-3),last_day:D(-2),info:JSON.stringify({l:11,d:3,nx:''})});ok(p&&p.id==='n3'&&!p.text.includes('«»')&&!p.text.includes('{'),'день 3 без названия: '+(p&&p.text));
-p=P({first:D(-4),last_day:D(-2),info:JSON.stringify({l:11,d:3})});ok(p&&p.type==='joke','день 4 → шутка: '+(p&&p.type));
+p=P({first:D(-4),last_day:D(-2),info:JSON.stringify({l:11,d:3})});ok(p&&(p.type==='prog'||p.type==='joke'),'день 4 → прогресс или изредка шутка: '+(p&&p.type));
+// план удержания 14.12: прогресс вместо шуток, шутка один день из четырёх
+{const ty=[];for(let i=0;i<8;i++){const q=W.plan({...base,first:D(-30),last_day:loc(now+i*864e5-2*864e5),info:JSON.stringify({l:11,d:5,nx:'Буквы Թ Ծ Փ',due:3})},now+i*864e5);ty.push(q&&q.type)}
+ ok(ty.filter(t=>t==='joke').length===2&&ty.filter(t=>t==='prog').length===6,'за 8 дней: 6 про прогресс, 2 шутки: '+ty.join(','))}
+p=P({first:D(-30),last_day:D(-2),info:JSON.stringify({l:39,d:30,nx:'Семья',due:0})});ok(!p||p.type==='joke'||(p.type==='prog'&&!/алфавита осталось|из 39/.test(p.text)&&!p.text.includes('карточ')),'весь алфавит пройден, повторять нечего: '+(p&&p.text));
+p=P({first:D(-30),last_day:D(-1),streak:2,info:JSON.stringify({l:8,d:3})});ok(p&&p.type==='streak'&&p.id==='s4'&&p.text.includes('2 дня')&&p.mood==='miss','огонёк 2 дня → про огонёк: '+(p&&p.text));
+// бросил урок на середине
+const LEFT=(h,o={})=>W.plan({...base,first:D(-1),info:JSON.stringify({l:0,d:0,nx:'Буквы Ա Բ Գ Դ',cur:{t:'Буквы Ա Բ Գ Դ',k:'Գ',n:3,at:now-h*36e5}}),...o},now);
+p=LEFT(1);ok(p===null,'вышел час назад → ждём');
+p=LEFT(2.5);ok(p&&p.type==='left'&&p.id==='c0'&&p.text.includes('букве Գ')&&p.text.includes('3 задания')&&p.mood==='miss','первый урок брошен 2,5 ч назад: '+(p&&p.text));
+p=LEFT(2.5,{used:p.used});ok(!p||p.type!=='left','второй раз про тот же урок не пишем: '+(p&&p.type));
+p=LEFT(25);ok(!p||p.type!=='left','больше 20 часов → обычное напоминание: '+(p&&p.type));
+p=W.plan({...base,first:D(-1),info:JSON.stringify({l:0,d:0,cur:{t:'Буквы',k:'',n:1,at:at(1)-2*36e5}})},at(1));ok(p===null,'ночью не пишем');
+p=W.plan({...base,first:D(-9),last_day:D(-1),info:JSON.stringify({l:12,d:4,cur:{t:'Буквы Թ Ծ Փ',k:'',n:5,at:now-3*36e5}})},now);ok(p&&p.id==='c1'&&p.text.includes('«Буквы Թ Ծ Փ»')&&p.text.includes('5 заданий'),'не первый урок, без буквы: '+(p&&p.text));
 p=P({first:D(-1)});ok(p&&p.type==='new0'&&p.id==='z1','нажал Старт, не начал, день 1: '+(p&&p.text));
 p=P({first:D(-3)});ok(p&&p.id==='z3','не начал, день 3');
 p=P({first:D(-6)});ok(p&&p.type==='joke'&&!/Тебя не было/.test(p.text),'не начал, день 6 → шутка, не «тебя не было»: '+(p&&p.text));
@@ -43,7 +56,8 @@ ok(db.prepare("SELECT first,info,news FROM notify WHERE uid='old'").get()!==unde
 // /u без токена: init не проверяется (unsafeUser)
 const init='user='+encodeURIComponent(JSON.stringify({id:42}))+'&hash=x';
 const req=b=>({text:async()=>JSON.stringify(b)});
-let r=await W.userSync(req({init,tz:180,hour:19,streak:1,day:D(-1),info:{l:4,d:1,nx:'Буквы Ս Ր Ու <script>',due:2},notif:{on:true,hour:null,freq:1}}),env);
+let r=await W.userSync(req({init,tz:180,hour:19,streak:1,day:D(-1),info:{l:4,d:1,nx:'Буквы Ս Ր Ու <script>',due:2,cur:{t:'Буквы <i>',k:'<b>',n:99,at:1}},notif:{on:true,hour:null,freq:1}}),env);
+{const c=JSON.parse(db.prepare('SELECT info FROM notify WHERE uid=?').get(await W.tgUid(env,42)).info).cur;ok(c&&c.k===''&&c.n===40&&c.t==='Буквы i'&&c.at>Date.now()-4*864e5,'/u очищает незаконченный урок: '+JSON.stringify(c))}
 const uid=await W.tgUid(env,42);let row=db.prepare('SELECT * FROM notify WHERE uid=?').get(uid);
 ok(row&&row.info&&JSON.parse(row.info).nx==='Буквы Ս Ր Ու script'&&row.auto_hour===19,'/u сохраняет прогресс: '+row.info+' first='+row.first);
 db.prepare('UPDATE notify SET chat_id=42, enabled=1, first=? WHERE uid=?').run(D(-1),uid);
@@ -68,7 +82,7 @@ ok(W.statsPage(G).includes('Напоминания за 30 дней'),'стра�
 {const seen=[];let row={...base,first:null,last_day:D(-40),streak:0,used:''};
  for(let i=0;i<W.MSG.joke.length;i++){const q=W.plan({...row,last_day:loc(now+(i-1)*864e5-864e5*0)},now+i*864e5);if(!q||q.type!=='joke'){ok(false,'шутка '+i+': '+JSON.stringify(q));break}seen.push(q.id);row.used=q.used}
  ok(new Set(seen).size===W.MSG.joke.length&&W.MSG.joke.length===25,'25 шуток подряд без повторов: '+new Set(seen).size);
- ok(Object.values(W.MSG).flat().every(m=>m[2].length<=200&&['cheer','think','wink','sad','wow','happy'].includes(m[1])),'все тексты короткие, картинки существуют');
+ ok(Object.values(W.MSG).flat().every(m=>m[2].length<=200&&fs.existsSync(new URL('../../ciro/'+m[1]+'.jpg',import.meta.url))),'все тексты короткие, картинки существуют');
  const ids=Object.values(W.MSG).flat().map(m=>m[0]);ok(new Set(ids).size===ids.length,'метки текстов не повторяются')}
 // новость с кнопкой-ссылкой на канал
 {const nw=[{id:'ch1',text:'Канал!',mood:'wow',url:'https://t.me/aybubenciro',btn:'Подписаться на канал'}];
