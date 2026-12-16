@@ -127,9 +127,9 @@ test('новые слова: сначала «как читается», зна�
   const w=WORDS.find(x=>x.a==='տուն');S.mem[w.a]=[2,nowS()];if(qWord(w,WORDS).prompt!=='Что значит это слово?')out.push('встреченное слово не спрашивает значение');
   for(const x of WORDS){const o=sayOpts(x);if(o.length<3||o.includes(x.r))out.push('мало вариантов: '+x.a);if(out.length>12)break}
   return [...new Set(out)].slice(0,12)});
-test('истории: закрыты до конца алфавита; карточки и перевод по нажатию; вопросы дают костюм; данные в порядке',async()=>{const out=[],e=(c,w)=>{if(!c)out.push(w)};
-  __fresh();location.hash='stories';route();e(/Истории откроются/.test($('#view').textContent),'раздел открыт без алфавита');
-  e(STORIES.filter(x=>x.kind==='event').every(x=>[...document.querySelectorAll('.st-tc b')].some(b=>b.textContent===x.t)),'закрытая вкладка: не видно событий');
+test('истории: открыты всем; карточки и перевод по нажатию; вопросы дают костюм; данные в порядке',async()=>{const out=[],e=(c,w)=>{if(!c)out.push(w)};
+  /* с 16.12 истории открыты всем, даже новичку */
+  __fresh();location.hash='stories';route();e(document.querySelector('.st-card[data-st="nzhdeh"]')&&!/Истории откроются/.test($('#view').textContent),'новичку истории закрыты');
   for(const st of STORIES){if(st.kind==='event'){e(st.img&&!HISTC.some(c=>c.st===st.id),st.id+': у события должна быть картинка и не должно быть костюма')}else e(HISTC.some(c=>c.st===st.id),st.id+': нет костюма');e(st.quiz.every(q=>!q.w.includes(q.a)&&new Set([q.a,...q.w]).size===4),st.id+': варианты в вопросах');
     st.cards.forEach((c,i)=>{e(c.s.length>=2,st.id+' '+i+': мало предложений');c.s.forEach(x=>{e(/[\u0531-\u0587]/.test(x[0])&&/[а-яё]/i.test(x[1]),st.id+' '+i+': пара предложение/перевод');e(/։$/.test(x[0]),st.id+' '+i+': нет армянской точки: '+x[0])})})}
   __fresh({done:Object.fromEntries(LESSONS.filter(l=>UNITS[l.unit].alpha).map(l=>[l.id,1]))});e(document.querySelector('.tabs [data-view="stories"]'),'нет вкладки «Истории»');location.hash='stories';route();e(document.querySelector('.st-card[data-st="nzhdeh"]'),'нет карточки истории');
@@ -168,7 +168,7 @@ test('задания дня: урок, слова на слух, игра; су�
   location.hash='profile';route();e(document.querySelector('.pf-head'),'нет шапки профиля');e(!document.querySelector('#view .wr-item'),'гардероб остался на странице');$('#pf-go-wr').click();const wi=document.querySelector('.sheet .wr-item[data-o="glasses"]');e(wi,'гардероб не открылся в шторке');
   if(wi){S.xp=Math.max(S.xp,150);document.querySelectorAll('.sheet [data-close]').forEach(x=>x.click());route();$('#pf-go-wr').click();document.querySelector('.sheet .wr-item[data-o="glasses"]').click();e(S.outfit==='glasses'&&document.querySelector('.sheet .wr-item[data-o="glasses"]').classList.contains('on'),'костюм из шторки не надевается')}
   document.querySelectorAll('[data-close]').forEach(x=>x.click());
-  __fresh({xp:50,done:{ab1a:1}});location.hash='stories';route();e(document.querySelector('.st-lock .st-ring')&&document.querySelectorAll('.st-tc').length>=2,'нет витрины историй');
+  __fresh({xp:50,done:{ab1a:1}});ST_KIND='person';STC={id:null};location.hash='stories';route();e(document.querySelectorAll('.st-card').length>=1&&!/Истории откроются/.test($('#view').textContent),'нет списка историй');
   location.hash='alphabet';route();e(document.querySelectorAll('.abc-map .at').length===LETTERS.length,'на карте не 39 букв');document.querySelector('.abc-map .at').click();e(document.querySelector('.sheet #cv-tr'),'буква на карте не открывается');document.querySelector('[data-close]').click();
   location.hash='learn';return out});
 test('испорченные сохранения не ломают приложение (300 вариантов)',async()=>{const fails={};const junk=[null,undefined,0,-1,NaN,1e12,'x','',[],{},[1,2],{a:1},true,'<b>'];const rj=()=>junk[Math.random()*junk.length|0];

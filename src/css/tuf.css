@@ -405,15 +405,8 @@ button.ach:active{transform:translateY(2px)}
 .pf-bi{flex:none;width:48px;height:48px;display:grid;place-items:center}.pf-bi .mascot{width:48px;height:48px}
 .pf-bi.star{border-radius:14px;background:var(--apri);color:var(--apri-ink)}.pf-bi.star .i{width:26px;height:26px}
 /* Закрытые «Истории»: витрина */
-.st-lock{display:flex;align-items:center;gap:16px;background:var(--surface);border-radius:24px;padding:16px;box-shadow:0 var(--edge) 0 var(--line)}
-.st-lock h2{margin:0;font-size:19px;line-height:1.25}.st-lock p{margin:6px 0 0;font-size:14px;color:var(--muted)}
 .st-ring{flex:none;width:104px;height:104px}.st-ring circle{fill:none;stroke-width:10}.st-ring .bg{stroke:var(--sunk)}.st-ring .fg{stroke:var(--good);stroke-linecap:round}
 .st-ring text{text-anchor:middle;fill:var(--ink);font-family:var(--f-body)}.st-ring .n{font-size:24px;font-weight:800}.st-ring .d{font-size:12px;fill:var(--muted)}
-.st-tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.st-tc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border-radius:22px;padding:14px 10px;background:var(--sunk);color:var(--muted)}
-.st-tc b{font-size:15px;color:var(--ink)}.st-tc em{font-style:normal;font-size:12.5px}.st-tc .mascot{width:96px;height:96px}
-.st-tc.on{color:#F1C9A8;background:linear-gradient(155deg,#5B2333,#3A1822 60%,#24121A);box-shadow:0 var(--edge) 0 #1A0C12}.st-tc.on b{color:#fff}.st-tc.on .arm{font-size:14px;color:#F6DCE2}
-.st-lk{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:rgb(255 255 255/.16);display:grid;place-items:center;color:#fff}.st-lk svg{width:16px;height:16px}
 /* Справка: карта алфавита */
 .abc-map-h{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:22px;padding:12px 14px;box-shadow:0 var(--edge) 0 var(--line)}
 .abc-map-h>div{display:flex;flex-direction:column;gap:6px;min-width:0}.abc-map-h b{font-size:16px}
@@ -521,7 +514,6 @@ button.ach:active{transform:translateY(2px)}
 @media (max-width:340px){.brand{font-size:19px}.brand .mascot{width:28px;height:28px}.hud .pill.newb{font-size:12px;padding:4px 8px}
   .tabs{left:6px;right:6px}}
 /* закрытая вкладка «Истории»: у событий вместо Циро картинка-символ */
-.st-tc .st-ti{width:96px;height:96px;border-radius:18px;overflow:hidden;display:block}
 /* 1. Первый экран новичка (разбор Дизайнера 29.11): без шагов и выбора цели, один вопрос под линией */
 .hero.welcome{grid-template-areas:"t c" "a a"}
 .w-start{text-align:left;gap:10px;padding-top:14px;border-top:1px solid rgb(255 255 255/.18)}

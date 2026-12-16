@@ -1,8 +1,7 @@
 /* Вкладка «Истории»: личности и события армянской истории.
    История идёт по шагам: «Рассказ» (по-русски с лентой дат или целиком по-армянски) → «Слова» (главные слова истории) →
    «Читаем» (карточки на армянском, перевод по нажатию) → «Вопросы» (за них Циро получает костюм).
-   Открыта, когда выучены все буквы (или включено «Открыть все уроки»). */
-const storiesOpen=()=>S.unlockAll||LETTERS.every(letterLearned);
+   Открыта всем с 16.12 (просьба Гайка): раньше была закрыта до конца алфавита. */
 const stRead=id=>Math.max(0,S.stR[id]|0);
 const stDone=id=>!!S.stQ[id];
 const ST_KINDS=[['person','Люди'],['event','События']];
@@ -15,7 +14,6 @@ const stCos=st=>HISTC.find(x=>x.st===st.id)||{};
 /* Картинка истории: у событий — своя (img), у людей — Циро в костюме героя */
 const stArt=(s,mood,cls)=>s.img?`<img class="st-img" src="${s.img}" alt="${esc(s.alt||s.t)}" loading="lazy" decoding="async">`:mascot(mood,cls||'',stCos(s).id);
 function renderStories(sub){const ST=STORIES.find(x=>x.id===sub);
-  if(!storiesOpen())return storyTeaser();
   if(!ST)return storyList();
   if(STC.id!==ST.id){STC={id:ST.id,i:Math.min(stRead(ST.id),ST.cards.length-1),all:false,step:stRead(ST.id)?'read':'about'};ST_MAPL=0;ST_MAPP=null}
   const n=ST.cards.length,step=STC.step;
@@ -30,19 +28,9 @@ function renderStories(sub){const ST=STORIES.find(x=>x.id===sub);
   const nx=$('#st-to');if(nx)nx.onclick=()=>{STC.step=nx.dataset.s;renderStories(ST.id);scrollTo(0,0)};
   if(step==='read')wireRead(ST);
   if(step==='about')wireAbout(ST)}
-/* Вкладка закрыта: кольцо прогресса букв, обложки историй под замком и что будет дальше */
 /* Карточки «скоро» о людях: каменная плитка с первой буквой армянского имени */
 function stSoonP(){return `<div class="st-soonp">${ST_SOON.person.map(([t,hy])=>`<div class="st-sc"><span class="ini" aria-hidden="true">${esc([...hy][0])}</span><b>${esc(t)}</b><span class="arm">${esc(hy)}</span></div>`).join('')}</div>`}
 function stAsk(){return `<a class="st-ask" href="${CONTACT.url}" target="_blank" rel="noopener">${mascot('think','',null)}<span>Чью историю добавить дальше? Напишите автору, Циро передаст.</span></a>`}
-function storyTeaser(){const kn=LETTERS.filter(letterLearned).length,N=LETTERS.length,left=N-kn,C=2*Math.PI*44,les=LESSONS.filter(l=>l.abc&&!/w$/.test(l.id)&&!S.done[l.id]).length;
-  $('#view').innerHTML=`<div class="stx">
-   <section class="st-lock"><svg class="st-ring" viewBox="0 0 104 104" role="img" aria-label="Выучено ${kn} из ${N} букв"><circle cx="52" cy="52" r="44" class="bg"/><circle cx="52" cy="52" r="44" class="fg" stroke-dasharray="${(C*kn/N).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 52 52)"/><text x="52" y="52" class="n">${kn}</text><text x="52" y="69" class="d">из ${N}</text></svg>
-    <div><h2>Истории откроются через ${left} ${plural(left,'букву','буквы','букв')}</h2><p>${les?`Это примерно ${les} ${plural(les,'урок','урока','уроков')}. `:''}Читаем по-армянски о героях и событиях армянской истории.</p></div></section>
-   <div class="st-tgrid">${STORIES.map(s=>`<div class="st-tc on${s.img?' ev':''}"><span class="st-lk" aria-hidden="true">${IC.lock||'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7a5 5 0 0 1 10 0v3h1v11H6V10zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>'}</span>${s.img?`<span class="st-ti">${stArt(s)}</span>`:mascot('happy','',stCos(s).id)}<b>${esc(s.t)}</b><span class="arm">${esc(s.hy)}</span><em>${s.kind==='event'?'Событие':'+ костюм для Циро'}</em></div>`).join('')}
-</div>
-   <p class="st-soonh">Скоро в приложении</p>${stSoonP()}
-   <button class="btn" id="st-go">Учить буквы дальше</button></div>`;
-  $('#st-go').onclick=()=>{location.hash='learn'}}
 function storyList(){const kind=ST_KIND,list=STORIES.filter(s=>(s.kind||'person')===kind);
   $('#view').innerHTML=`<div class="stx">
     <div class="st-intro">${ciroSay('read',`<p><b>Истории.</b> Люди и события армянской истории. Сначала коротко по-русски, потом читаем по-армянски. Нажмите на предложение, и появится перевод.</p><p>Дочитайте историю и ответьте на вопросы. За истории о людях Циро получит костюм героя.</p>`)}</div>
