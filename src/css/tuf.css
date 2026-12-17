@@ -706,3 +706,8 @@ button.ach:active{transform:translateY(2px)}
 .ask-nt .an-time{font-weight:800;white-space:nowrap}
 .ask-nt .btns.one{display:flex;flex-direction:column;gap:6px}
 .ask-nt .btns.one .link{background:none;border:0;font:inherit;font-size:15px;color:var(--muted);min-height:44px;cursor:pointer}
+/* «Следующий урок» в конце урока (17.12) */
+.nxl{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--surface);border-radius:20px;padding:12px 14px;box-shadow:0 var(--edge) 0 var(--line);margin-top:4px}
+.nxl-g{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--apri);color:var(--apri-ink);font-size:26px;font-weight:700}
+.nxl div{display:flex;flex-direction:column;gap:2px;min-width:0}.nxl small{color:var(--muted);font-size:12px;font-weight:600}.nxl b{font-size:16px}.nxl div span{font-size:14px;color:var(--muted)}
+.wr-tip{display:inline-block;margin-top:4px;opacity:.85}

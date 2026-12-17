@@ -18,6 +18,10 @@ function lsGet(id){try{const s=JSON.parse(localStorage.getItem(LSKEY)||'null');
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&LS&&LS.state!=='end'&&LESSONS.includes(LS.lesson)){lsSave();syncU(true)}});
 function lsClear(){try{localStorage.removeItem(LSKEY)}catch(e){}}
 const lsLeft=s=>Math.max(1,s.total-s.done);
+/* Первые уроки без сердечек (17.12, статистика: в первом уроке у новичков кончались сердца и урок закрывался).
+   Ошибки там просто возвращаются в конец урока. */
+const FREE_N=5;function freeL(l){const i=LESSONS.indexOf(l);return i>=0&&i<FREE_N}
+function noHearts(){return LS.practice||freeL(LS.lesson)}
 function startLesson(lesson,practice){
   if($('#lesson'))return;   // уже открыт (двойное нажатие на «Начать»)
   const sv=!practice&&LESSONS.includes(lesson)?lsGet(lesson.id):null;
@@ -39,11 +43,11 @@ function quitLesson(){
   closeLesson()}
 function stopTrace(){if(LS&&LS.tr){LS.tr.destroy();LS.tr=null}}
 function closeLesson(){stopTrace();const el=$('#lesson');el&&el.remove();if(!$('#layer').children.length)document.body.classList.remove('locked');LS=null;route();syncU(true)}
-function hudLesson(){$('#lprog').style.width=(LS.total?LS.done/LS.total*100:0)+'%';$('#lcount').textContent=LS.total?(LS.done>=LS.total?(LS.queue.length?'последнее':''):`осталось ${LS.total-LS.done}`):'';$('#lhearts').innerHTML=LS.practice?`${IC.heart}∞`:`${IC.heart}${S.hearts}`}
+function hudLesson(){$('#lprog').style.width=(LS.total?LS.done/LS.total*100:0)+'%';$('#lcount').textContent=LS.total?(LS.done>=LS.total?(LS.queue.length?'последнее':''):`осталось ${LS.total-LS.done}`):'';const hb=$('#lhearts');hb.hidden=!LS.practice&&freeL(LS.lesson);hb.innerHTML=LS.practice?`${IC.heart}∞`:`${IC.heart}${S.hearts}`}
 function next(){
   hudLesson();
   if(!LS.queue.length){if(LESSONS.includes(LS.lesson))lsClear();return LS.lesson.place?finishPlacement():LS.lesson.story?finishStory():finishLesson()}
-  if(!LS.practice&&S.hearts<=0)return failLesson();
+  if(!noHearts()&&S.hearts<=0)return failLesson();
   stopTrace();const ex=LS.queue.shift();LS.cur=ex;LS.state='answer';LS.sel=null;if(ex.type==='letter'&&ex.l)LS.lastL=ex.l.U;lsSave();
   const box=$('#ex');box.innerHTML='';$('#lfoot').className='l-foot';
   box.innerHTML=`<div class="combo">${LS.combo>=3?`<span class="chipf">${IC.flame}${LS.combo} подряд</span>`:''}</div>`;
@@ -145,10 +149,11 @@ function check(){
   if(ok&&ex.listen)dqAdd('h');if(!ok&&ex.item)LS.wrong.add(ex.item);
   if(LS.lesson.place){placeAnswer(ex,ok);ok?LS.combo++:(LS.combo=0)}
   else if(ok){LS.done++;LS.combo++;LS.best=Math.max(LS.best,LS.combo);if(ex.tag==='read')S.read++}
-  else{LS.mistakes++;LS.combo=0;if(!LS.practice){S.hearts=Math.max(0,hearts()-1);if(S.hearts===MAXH-1)S.heartsTs=Date.now()}save();LS.queue.push(ex)}
+  else{LS.mistakes++;LS.combo=0;if(!noHearts()){S.hearts=Math.max(0,hearts()-1);if(S.hearts===MAXH-1)S.heartsTs=Date.now()}save();LS.queue.push(ex)}
   let detail='';
   if(!ok){const ans=ex.type==='choice'?ex.correct:ex.show;detail=`Правильно: <span class="a">${esc(ans)}</span>`}
   if(ex.explain)detail+=(detail?'<br>':'')+ex.explain;
+  if(!ok&&ex.type==='choice')detail+=wrongTip(ex,LS.opts[LS.sel]);
   if(ok&&ex.type==='build'&&ex.answers.length>1)detail=(detail?detail+'<br>':'')+'Можно и так: <span class="a">'+esc(ex.answers.map(a=>a.join(' ')).filter(a=>a!==LS.built.map(i=>ex.tiles[i]).join(' '))[0]||'')+'</span>';
   if(ex.after)detail+=ex.after;
   const ps=postSay(ex);if(ps){detail=`<span style="display:inline-flex;gap:8px;align-items:center;vertical-align:middle">${spk(ps,'sm')}</span> `+detail;autoSay(ps,420)}
@@ -205,9 +210,11 @@ function finishLesson(){
    <p class="end-note">Можно поменять в профиле в любой момент</p></section>`:'';
   $('#ex').innerHTML=s1+s2+s3;
   const stages=[...document.querySelectorAll('#ex [data-stage]')];let cur=0;
+  const nx=!prac&&!PL&&!LS.lesson.place?nextLessonCard():null;if(nx)stages[stages.length-1].insertAdjacentHTML('beforeend',nx.html);
   const btn=()=>{const last=cur===stages.length-1,asking=stages[cur].querySelector('#ask-nt [data-nt]');
     $('#lfoot').className='l-foot';
     if(asking){foot('');$('#lfoot').classList.add('hide')}
+    else if(last&&nx){foot(`<button class="btn plain" id="later">Позже</button><button class="btn" id="nxt">Ещё урок</button>`);$('#later').onclick=closeLesson;tapNext($('#nxt'),()=>{closeLesson();startLesson(nx.l,false)});$('#nxt').focus()}
     else{foot(`<span></span><button class="btn" id="nxt">${last?(firstEver?'Готово':'Продолжить'):'Дальше'}</button>`);tapNext($('#nxt'),last?closeLesson:go);$('#nxt').focus()}};
   const go=()=>{stages[cur].hidden=true;cur++;stages[cur].hidden=false;$('.l-body').scrollTop=0;btn()};
   window.onNtDone=()=>{if(LS&&LS.state==='end'&&stages[cur]&&stages[cur].contains($('#ask-nt')))btn()};
@@ -215,6 +222,19 @@ function finishLesson(){
   document.querySelectorAll('[data-eg]').forEach(b=>b.onclick=()=>{S.goal=+b.dataset.eg;save();document.querySelectorAll('[data-eg]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   wireWear('#end-ciro');wireGrowth();document.querySelectorAll('.ach-sh').forEach(b=>b.onclick=()=>achShare(b.dataset.ach));sWin();confetti();
 }
+/* Подсказка после ошибки в буквах (17.12, трудные уроки вроде Թ Ծ Փ): что на самом деле значит выбранный ответ,
+   чтобы похожие буквы и звуки (Թ/Տ, Փ/Պ, Ծ/Ց) различались, а не просто запоминался правильный вариант. */
+function wrongTip(ex,val){if(!ex.item||ex.item[0]!=='#'||val==null)return '';let t='';
+  if(ex.bigCls==='glyph'){const l=LETTERS.find(x=>x.s===val);if(l)t=`«${esc(val)}» — это буква <span class="a">${l.U} ${l.k}</span>`}
+  else if(ex.bigCls==='snd'){const l=LETTERS.find(x=>x.U===val||x.k===val);if(l)t=`<span class="a">${esc(val)}</span> — это «${esc(l.s)}»`}
+  return t?`<br><span class="wr-tip">А ваш ответ: ${t}</span>`:''}
+/* «Ещё урок» в конце урока (17.12: после первого урока уходило 40%). Следующий открытый непройденный урок
+   и, если близко урок чтения слов, сколько до него осталось. Нет сердечек и урок не из первых — карточки нет. */
+function nextLessonCard(){const i=LESSONS.findIndex((l,i)=>unlocked(i)&&!S.done[l.id]);if(i<0)return null;const l=LESSONS[i];
+  if(hearts()<=0&&!freeL(l))return null;
+  const k=LESSONS.findIndex((x,j)=>j>=i&&/^ab\d+w$/.test(x.id)),n=k<0?0:k-i+1;
+  const hint=n>1&&n<=3?`Ещё ${n} ${plural(n,'урок','урока','уроков')}, и будем читать слова`:'Около 3 минут';
+  return {l,html:`<div class="nxl"><span class="nxl-g arm">${esc([...(l.g||'')][0]||'')}</span><div><small>Следующий урок</small><b>${esc(l.t)}</b><span>${hint}</span></div></div>`}}
 /* Неделя пн–вс для экрана огонька: дни с занятиями горят, сегодня — абрикосовый кружок */
 function weekRow(){const t=new Date(),dw=(t.getDay()+6)%7,fd=new Set(S.frzDays||[]),wd=['пн','вт','ср','чт','пт','сб','вс'];
   return `<div class="wk" role="img" aria-label="Неделя занятий">${wd.map((n,i)=>{const d=new Date(t);d.setDate(t.getDate()-dw+i);const k=dstr(d),on=(S.daily[k]||0)>0,fz=fd.has(k),tt=i===dw;

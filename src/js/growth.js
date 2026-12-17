@@ -95,5 +95,5 @@ function syncU(now,explicit){if(!TGW)return;if(explicit){syncX=true;NT_EDIT=Date
   let rem='';try{rem=new URLSearchParams(location.search).get('r')||''}catch(e){}
   if(!/^[a-z0-9]{1,12}$/.test(rem))rem='';
   if(location.hash==='#go'||sp==='go'||rem){try{const q=new URLSearchParams(location.search);q.delete('r');const qs=q.toString();history.replaceState(null,'',location.pathname+(qs?'?'+qs:''))}catch(e){}
-    setTimeout(()=>{if(rem)track('remind',rem);if(LS)return;const i=LESSONS.findIndex((l,i)=>unlocked(i)&&!S.done[l.id]);if(i<0)startPractice();else if(hearts()>0)startLesson(LESSONS[i],false)},400)}
+    setTimeout(()=>{if(rem)track('remind',rem);if(LS)return;const i=LESSONS.findIndex((l,i)=>unlocked(i)&&!S.done[l.id]);if(i<0)startPractice();else if(hearts()>0||freeL(LESSONS[i]))startLesson(LESSONS[i],false)},400)}
 })();

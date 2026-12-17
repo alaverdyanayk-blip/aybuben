@@ -61,7 +61,7 @@ function renderLearn(){
   if($('#fact'))$('#fact').onclick=()=>{S.factI=(S.factI+1)%FACTS.length;save();$('#fact-t').innerHTML=FACTS[S.factI];bounce($('#fact .mascot'))};
   wireDq();
   const pb=$('#place');if(pb)pb.onclick=startPlacement;
-  $('#cta').onclick=()=>{if(curIdx<0)return startPractice();if(hearts()>0)startLesson(LESSONS[curIdx],false);else lessonSheet(curIdx)};
+  $('#cta').onclick=()=>{if(curIdx<0)return startPractice();if(hearts()>0||freeL(LESSONS[curIdx]))startLesson(LESSONS[curIdx],false);else lessonSheet(curIdx)};
   const pr=$('#prac');if(pr)pr.onclick=startPractice;
   const wd=$('#wod');if(wd){wd.onclick=()=>say(wod.a);wd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();say(wod.a)}}}
   wireNews();
@@ -101,7 +101,7 @@ function sheet(inner,onClose){const root=$('#layer');const w=document.createElem
 function lessonSheet(i){const l=LESSONS[i],u=UNITS[l.unit],open=unlocked(i),done=S.done[l.id]||0,h=hearts();
   let body;
   if(!open)body=`<p>Этот урок откроется после предыдущих. Если вы уже уверены в этих темах, можно открыть все уроки в профиле.</p><button class="btn plain" data-close>Понятно</button>`;
-  else if(h===0)body=`${ciroSay('sleep',`<p>Сердечки отдыхают. Новое появится через ${Math.ceil((REGEN-(Date.now()-S.heartsTs))/60000)} мин.</p><p>А пока давай потренируемся на пройденном — за это дам одно сердце.</p>`)}<button class="btn" id="prac">Тренировка · +1 сердце</button>`;
+  else if(h===0&&!freeL(l))body=`${ciroSay('sleep',`<p>Сердечки отдыхают. Новое появится через ${Math.ceil((REGEN-(Date.now()-S.heartsTs))/60000)} мин.</p><p>А пока давай потренируемся на пройденном — за это дам одно сердце.</p>`)}<button class="btn" id="prac">Тренировка · +1 сердце</button>`;
   else body=`${ciroSay(done?'wink':'happy',done?'<p>Повторим? Так материал запомнится надолго.</p>':'<div class="hy"><b>Սկսե՛նք!</b><span class="tr">Начнём!</span></div>')}<p style="margin:0;color:var(--muted)">${u.k} · ${esc(u.t)} · уровень урока ${Math.min(3,done)} из 3</p><p style="margin:0">${done?'Повторение тоже даёт XP.':'За прохождение: +10 XP, без ошибок ещё +5.'}</p><button class="btn" id="go">${done?'Повторить':'Начать'} · +10 XP</button>`;
   const s=sheet(`<div class="sheet-top"><h3>${esc(l.t)}</h3><button class="x" data-close aria-label="Закрыть">✕</button></div>${body}`);
   const go=s.el.querySelector('#go');if(go)go.onclick=()=>{s.close();startLesson(l,false)};

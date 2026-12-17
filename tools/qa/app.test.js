@@ -42,10 +42,14 @@ test('все уроки проходятся подряд, без ошибок, 
   return out});
 test('уроки «Фраз» проходятся',()=>{const out=[];__fresh();PHR.forEach(P=>[1,2].forEach(k=>{const bad=__runLesson(phLesson(P,k),false);closeLesson();if(bad.length)out.push(P.id+k+': '+bad.join('; '))}));return out});
 test('тренировка проходится на разных этапах',()=>{const out=[];[0,3,20,LESSONS.length].forEach(n=>{__fresh();LESSONS.slice(0,n).forEach(l=>S.done[l.id]=1);seedMem();const bad=__runLesson(null,true);closeLesson();if(bad.length)out.push(n+' уроков: '+bad.join('; '))});return out});
-test('ошибка отнимает сердце; без сердец — экран «Сердца закончились»',()=>{const out=[];__fresh();startLesson(LESSONS[0],false);let g=0,lost=0;
+test('ошибка отнимает сердце; без сердец — экран «Сердца закончились»',()=>{const out=[];__fresh();S.unlockAll=true;startLesson(LESSONS[FREE_N],false);let g=0,lost=0;
   while(LS&&LS.state!=='end'&&g++<300){const ex=LS.cur;if(LS.state==='answer'&&['choice','build'].includes(ex.type)){const h=S.hearts;__solve(false);if(S.hearts===h-1)lost++;else out.push('ошибка не отняла сердце ('+ex.type+')');const n=document.getElementById('nxt');n&&n.click();if(S.hearts===0)break}else __solve(true)}
   if(!lost)out.push('ни разу не потеряли сердце');
   if(S.hearts===0&&!/Сердца закончились/.test(document.getElementById('lesson').textContent))out.push('нет экрана «Сердца закончились»');closeLesson();return out});
+test('первые уроки без сердечек: ошибки не отнимают сердце, урок не закрывается',()=>{const out=[];__fresh();S.hearts=1;startLesson(LESSONS[0],false);let g=0,wr=0;
+  while(LS&&LS.state!=='end'&&g++<300){const ex=LS.cur;if(LS.state==='answer'&&['choice','build'].includes(ex.type)&&wr<4){__solve(false);wr++;const n=document.getElementById('nxt');n&&n.click()}else __solve(true)}
+  if(S.hearts!==1)out.push('сердец стало '+S.hearts);if(/Сердца закончились/.test(document.getElementById('lesson').textContent))out.push('экран «Сердца закончились»');
+  if(!document.querySelector('.nxl'))out.push('нет карточки «Следующий урок»');closeLesson();return out});
 test('двойное нажатие «Начать» не открывает урок дважды',()=>{__fresh();startLesson(LESSONS[0],false);startLesson(LESSONS[0],false);const n=document.querySelectorAll('#lesson').length;closeLesson();return n===1?[]:['уроков открыто: '+n]});
 
 /* ================= Содержание заданий ================= */
