@@ -23,7 +23,7 @@ function startLesson(lesson,practice){
   const sv=!practice&&LESSONS.includes(lesson)?lsGet(lesson.id):null;
   if(sv)return openLesson(lesson,false,sv.queue,{all:sv.all,total:sv.total,done:sv.done,mistakes:sv.mistakes,wrong:new Set(sv.wrong||[]),best:sv.best||0,start:Date.now()-(sv.el||0),lastL:sv.k||''});
   const items=lesson.gen();
-  if(!practice&&LESSONS.includes(lesson)&&lesson.id!=='ab1a'){const rv=dueKeys().filter(k=>!items.some(x=>x.item===k)).slice(0,2).map(reviewEx).filter(Boolean).map(x=>({...x,review:true}));
+  if(!practice&&LESSONS.includes(lesson)&&lesson.id!=='ab1a'){const rv=dueKeys().filter(k=>!items.some(x=>x.item===k)).slice(0,1).map(reviewEx).filter(Boolean).map(x=>({...x,review:true}));
     if(rv.length)items.splice(Math.max(1,items.length-1),0,...rv)}
   openLesson(lesson,practice,items,{})}
 function openLesson(lesson,practice,items,from){

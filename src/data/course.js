@@ -13,8 +13,9 @@ GROUPS.forEach((g,i)=>{const n=i+1,grp=LETTERS.filter(l=>l.L===n);const first=le
   lessons[first].sub={n,t:g,letters:grp.map(l=>l.U).join(' ')};
 });
 UNITS.push({k:'Алфавит',t:'Армянский алфавит',d:'Все буквы за 6 шагов — от первых слов до свободного чтения.',lessons,alpha:true});}
-const L=(id,t,g,teach,items,n=10)=>({id,t,g,teach,gen:()=>{const fixed=items.filter(x=>x.first),rest=items.filter(x=>!x.first);const base=[{type:'teach',title:t,html:teach},...fixed,...sample(rest,n-fixed.length)];
-  const lb=sample(items.filter(x=>x.type==='build'&&!x.letters&&hasAudio(x.show)),2).map(x=>({...x,listen:x.show,prompt:'Соберите то, что услышали',sub:''}));return [...base,...lb]}});
+/* Уроки короче (просьба Гайка 17.12): 7 заданий + одно «соберите то, что услышали», всего 8 */
+const L=(id,t,g,teach,items,n=7)=>({id,t,g,teach,gen:()=>{const fixed=items.filter(x=>x.first),rest=items.filter(x=>!x.first);const base=[{type:'teach',title:t,html:teach},...fixed,...sample(rest,n-fixed.length)];
+  const lb=sample(items.filter(x=>x.type==='build'&&!x.letters&&hasAudio(x.show)),1).map(x=>({...x,listen:x.show,prompt:'Соберите то, что услышали',sub:''}));return [...base,...lb]}});
 UNITS.push({k:'Раздел 7',t:'Правила чтения',d:'Как читать то, что написано, и как слышать то, что не написано.',lessons:[
  L('r1','Когда Ե — это «йе»','Ե',T.read1,[
   PR('երեք','йерекʰ',['ерекʰ','эрекʰ','йерег'],'Ե в начале слова — «йе».'),

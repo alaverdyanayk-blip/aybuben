@@ -50,13 +50,17 @@ function pickExample(l,known){const c=[...WORDS,...EXTRA_EX].filter(w=>w.u.inclu
 function syllables(l,known){const V=['ա','ե','ի','ո','ու','օ','է','ը'];const kv=V.filter(v=>known.has(v)),kc=[...known].filter(c=>!V.includes(c)&&c!=='և');
   const out=[];if(V.includes(l.k)){kc.slice(0,3).forEach(c=>out.push(c+l.k))}else{kv.slice(0,2).forEach(v=>{out.push(l.k+v);out.push(v+l.k)})}
   return out.slice(0,4)}
+/* Урок букв короче (просьба Гайка 17.12, было 13 заданий и обводка каждой буквы): на каждую букву экран и «как читается»,
+   потом 2 смешанных, одно на заглавную/строчную, одно слово и одно «что вы услышали» — 8–9 заданий.
+   Обводка — двух букв урока (остальные можно обвести во вкладке «Буквы» и в тренировке). */
 function genLetters(group){
   return ()=>{const before=LETTERS.slice(0,LETTERS.indexOf(group[0])),known=new Set(before.map(l=>l.k));const pool=[...before,...group];const items=[];
-    group.forEach(l=>{known.add(l.k);const ex=pickExample(l,known);items.push({type:'letter',l,ex,syl:ex?null:syllables(l,known)});items.push(qL2S(l,pool,true));if(STROKES[l.k])items.push({type:'trace',key:l.k})});
-    shuffle(group).forEach(l=>items.push(Math.random()<.5?qS2L(l,pool,true):qL2S(l,pool,true)));
-    const cm=caseMatch(group,pool);if(cm)items.push(cm);const cl=group.filter(caseable);if(cl.length)items.push(qCase(pick(cl),pool));
+    const tr=new Set(sample(group.filter(l=>STROKES[l.k]),2).map(l=>l.k));
+    group.forEach(l=>{known.add(l.k);const ex=pickExample(l,known);items.push({type:'letter',l,ex,syl:ex?null:syllables(l,known)});items.push(qL2S(l,pool,true));if(tr.has(l.k))items.push({type:'trace',key:l.k})});
+    sample(group,2).forEach(l=>items.push(Math.random()<.5?qS2L(l,pool,true):qL2S(l,pool,true)));
+    const cm=caseMatch(group,pool),cl=group.filter(caseable);if(cm&&(!cl.length||Math.random()<.5))items.push(cm);else if(cl.length)items.push(qCase(pick(cl),pool));
     const okW=WORDS.filter(w=>readable(w,known)),ws=okW.filter(w=>w.u.some(u=>group.some(g=>g.k===u)));
-    if(okW.length>=3){sample(ws,2).forEach(w=>items.push(qWord(w,okW,true)));
+    if(okW.length>=3){sample(ws,1).forEach(w=>items.push(qWord(w,okW,true)));
       sample(ws.filter(w=>hasAudio(w.a)),1).forEach(w=>items.push(qListen(w,okW,true)))}
     return items}
 }
@@ -78,12 +82,13 @@ function genWords(n){
   return ()=>{const pool=wordsUpTo(n),fresh=pool.filter(w=>w.L===n),lp=lettersUpTo(n);
     const pickW=k=>{const a=sample(fresh,Math.ceil(k*.6));return uniq([...a,...sample(pool,k)]).slice(0,k)};
     const items=[];
+    /* 8 заданий (17.12): пары, 2 «как читается», письмо, на слух, диктант, собрать слово, пары */
     const seen=new Set();items.push(wordPairs(pool,4));
     pickW(2).forEach(w=>{items.push(qWord(w,pool));seen.add(w.a)});
     pickW(1).forEach(w=>items.push(qWrite(w,pool)));
-    sample(pool.filter(w=>hasAudio(w.a)),2).forEach(w=>items.push(qListen(w,pool)));
-    const da=pickW(5).filter(w=>hasAudio(w.a)&&w.u.length<=8).slice(0,2);da.forEach(w=>items.push(qDict(w,lp)));
-    pickW(3).filter(w=>w.u.length<=8&&!da.includes(w)).slice(0,2).forEach(w=>items.push(qBuildWord(w,lp)));
+    sample(pool.filter(w=>hasAudio(w.a)),1).forEach(w=>items.push(qListen(w,pool)));
+    const da=pickW(5).filter(w=>hasAudio(w.a)&&w.u.length<=8).slice(0,1);da.forEach(w=>items.push(qDict(w,lp)));
+    pickW(3).filter(w=>w.u.length<=8&&!da.includes(w)).slice(0,1).forEach(w=>items.push(qBuildWord(w,lp)));
     items.forEach(x=>{if(x.item&&x.type!=='match')seen.add(x.item)});items.push(wordPairs(pool,5,seen));
     return [items[0],...shuffle(items.slice(1,-1)),items[items.length-1]]}
 }
@@ -94,10 +99,11 @@ function genTheme(th,part){
     const pairs=n=>pairsOf(mine,n);
     if(part!==3)items.push({type:'teach',title:`${th.t}: новые слова`,html:vocabCard(mine)});
     items.push(MT(pairs(4)));
-    sample(mine,3).forEach(w=>items.push(qRead(w,pool)));
+    /* 8 заданий (17.12): пары, 2 на чтение, письмо, на слух, диктант, собрать слово, пары */
+    sample(mine,2).forEach(w=>items.push(qRead(w,pool)));
     sample(mine,1).forEach(w=>items.push(qWrite(w,pool)));
-    sample(mine.filter(w=>hasAudio(w.a)),2).forEach(w=>items.push(qListen(w,pool)));
-    const da=sample(mine.filter(w=>hasAudio(w.a)&&w.u.length<=9),2);da.forEach(w=>items.push(qDict(w,lp)));
+    sample(mine.filter(w=>hasAudio(w.a)),1).forEach(w=>items.push(qListen(w,pool)));
+    const da=sample(mine.filter(w=>hasAudio(w.a)&&w.u.length<=9),1);da.forEach(w=>items.push(qDict(w,lp)));
     sample(mine.filter(w=>w.u.length<=9&&!da.includes(w)),1).forEach(w=>items.push(qBuildWord(w,lp)));
     items.push(MT(pairs(5)));
     const head=items[0].type==='teach'?[items[0],items[1]]:[items[0]];
