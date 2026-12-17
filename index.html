@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Айбубен — учим читать и писать по-армянски вместе с абрикосом Циро">
 <link rel="icon" href="icon.png">
-<script>window.BUILD_ID="ab28d0ed91"</script>
+<script>window.BUILD_ID="3c17c80e64"</script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}html,body{-webkit-tap-highlight-color:transparent}</style>
 <title>Айбубен</title>
@@ -1117,9 +1117,8 @@ function syllables(l,known){const V=['ա','ե','ի','ո','ու','օ','է','ը'];
   return out.slice(0,4)}
 function genLetters(group){
   return ()=>{const before=LETTERS.slice(0,LETTERS.indexOf(group[0])),known=new Set(before.map(l=>l.k));const pool=[...before,...group];const items=[];
-    const tr=new Set(sample(group.filter(l=>STROKES[l.k]),2).map(l=>l.k));
-    group.forEach(l=>{known.add(l.k);const ex=pickExample(l,known);items.push({type:'letter',l,ex,syl:ex?null:syllables(l,known)});items.push(qL2S(l,pool,true));if(tr.has(l.k))items.push({type:'trace',key:l.k})});
-    sample(group,2).forEach(l=>items.push(Math.random()<.5?qS2L(l,pool,true):qL2S(l,pool,true)));
+    group.forEach(l=>{known.add(l.k);const ex=pickExample(l,known);items.push({type:'letter',l,ex,syl:ex?null:syllables(l,known)});items.push(qL2S(l,pool,true));if(STROKES[l.k])items.push({type:'trace',key:l.k})});
+    sample(group,group.length>2?1:2).forEach(l=>items.push(Math.random()<.5?qS2L(l,pool,true):qL2S(l,pool,true)));
     const cm=caseMatch(group,pool),cl=group.filter(caseable);if(cm&&(!cl.length||Math.random()<.5))items.push(cm);else if(cl.length)items.push(qCase(pick(cl),pool));
     const okW=WORDS.filter(w=>readable(w,known)),ws=okW.filter(w=>w.u.some(u=>group.some(g=>g.k===u)));
     if(okW.length>=3){sample(ws,1).forEach(w=>items.push(qWord(w,okW,true)));

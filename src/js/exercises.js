@@ -50,14 +50,12 @@ function pickExample(l,known){const c=[...WORDS,...EXTRA_EX].filter(w=>w.u.inclu
 function syllables(l,known){const V=['ա','ե','ի','ո','ու','օ','է','ը'];const kv=V.filter(v=>known.has(v)),kc=[...known].filter(c=>!V.includes(c)&&c!=='և');
   const out=[];if(V.includes(l.k)){kc.slice(0,3).forEach(c=>out.push(c+l.k))}else{kv.slice(0,2).forEach(v=>{out.push(l.k+v);out.push(v+l.k)})}
   return out.slice(0,4)}
-/* Урок букв короче (просьба Гайка 17.12, было 13 заданий и обводка каждой буквы): на каждую букву экран и «как читается»,
-   потом 2 смешанных, одно на заглавную/строчную, одно слово и одно «что вы услышали» — 8–9 заданий.
-   Обводка — двух букв урока (остальные можно обвести во вкладке «Буквы» и в тренировке). */
+/* Урок букв короче (17.12): на каждую букву экран, «как читается» и обводка (Гайк: обводить все буквы урока),
+   потом 1–2 смешанных, одно на заглавную/строчную, одно слово и одно «что вы услышали». */
 function genLetters(group){
   return ()=>{const before=LETTERS.slice(0,LETTERS.indexOf(group[0])),known=new Set(before.map(l=>l.k));const pool=[...before,...group];const items=[];
-    const tr=new Set(sample(group.filter(l=>STROKES[l.k]),2).map(l=>l.k));
-    group.forEach(l=>{known.add(l.k);const ex=pickExample(l,known);items.push({type:'letter',l,ex,syl:ex?null:syllables(l,known)});items.push(qL2S(l,pool,true));if(tr.has(l.k))items.push({type:'trace',key:l.k})});
-    sample(group,2).forEach(l=>items.push(Math.random()<.5?qS2L(l,pool,true):qL2S(l,pool,true)));
+    group.forEach(l=>{known.add(l.k);const ex=pickExample(l,known);items.push({type:'letter',l,ex,syl:ex?null:syllables(l,known)});items.push(qL2S(l,pool,true));if(STROKES[l.k])items.push({type:'trace',key:l.k})});
+    sample(group,group.length>2?1:2).forEach(l=>items.push(Math.random()<.5?qS2L(l,pool,true):qL2S(l,pool,true)));
     const cm=caseMatch(group,pool),cl=group.filter(caseable);if(cm&&(!cl.length||Math.random()<.5))items.push(cm);else if(cl.length)items.push(qCase(pick(cl),pool));
     const okW=WORDS.filter(w=>readable(w,known)),ws=okW.filter(w=>w.u.some(u=>group.some(g=>g.k===u)));
     if(okW.length>=3){sample(ws,1).forEach(w=>items.push(qWord(w,okW,true)));
