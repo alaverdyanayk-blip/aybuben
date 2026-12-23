@@ -1,5 +1,5 @@
 /* Новогоднее оформление (временное, см. js/newyear.js) */
-.hero.ny .ny-snow{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(to left,#000 22%,transparent 46%);mask-image:linear-gradient(to left,#000 22%,transparent 46%)}
+.hero.ny .ny-snow{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none;mask-image:linear-gradient(to left,#000 22%,transparent 46%)}
 .hero.ny .ny-snow::before,.hero.ny .ny-snow::after{content:"";position:absolute;inset:0;pointer-events:none}
 .hero.ny .ny-snow::before{opacity:.8;background-size:150px 170px;animation:ny-fall 18s linear infinite;
   background-image:radial-gradient(2px 2px at 30% 18%,#fff 50%,transparent 55%),radial-gradient(1.6px 1.6px at 72% 52%,#fff 50%,transparent 55%),radial-gradient(1.8px 1.8px at 18% 84%,#fff 50%,transparent 55%)}

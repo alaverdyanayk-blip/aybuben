@@ -36,7 +36,7 @@
 .btn:disabled{background:var(--sunk);color:var(--muted);box-shadow:0 var(--edge) 0 var(--line)}
 .btn.good{background:var(--good);box-shadow:0 var(--edge) 0 var(--good-deep);color:var(--on-good)}
 .btn.bad{background:var(--bad);box-shadow:0 var(--edge) 0 var(--bad-deep);color:var(--on-bad)}
-.btn.plain{background:var(--surface);color:var(--ink);box-shadow:0 var(--edge) 0 var(--line);border:0}
+.btn.plain{background:var(--surface);box-shadow:0 var(--edge) 0 var(--line);border:0}
 .btn.sm{font-size:14px;padding:8px 14px;min-height:44px}
 .btns .btn{font-size:14.5px}
 button:focus-visible{outline-color:var(--brand)}
@@ -54,11 +54,8 @@ button:focus-visible{outline-color:var(--brand)}
 .tabs button[aria-selected="true"] svg{color:inherit}
 @media (max-width:640px){
   .tabs{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));
-    border:0;border-radius:99px;padding:7px;gap:2px;justify-content:space-between;background:var(--surface);box-shadow:var(--shadow-float)}
-  .tabs button{flex:0 0 48px;height:48px;padding:0;flex-direction:row;justify-content:center;gap:7px;font-size:14px;border-radius:99px;border:0}
-  .tabs button span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .tabs button[aria-selected="true"]{flex:1 1 auto;padding:0 14px}
-  .tabs button[aria-selected="true"] span:last-child{position:static;width:auto;height:auto;clip-path:none}
+    border:0;justify-content:space-between;background:var(--surface);box-shadow:var(--shadow-float)}
+  .tabs button{border:0}
   body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 }
 /* главная: гранатовая карточка */
@@ -68,8 +65,7 @@ button:focus-visible{outline-color:var(--brand)}
   box-shadow:0 6px 0 #57101D,0 22px 30px -18px rgb(110 20 36/.7)}
 .hero::after{display:none}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:.1;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M18 3 33 18 18 33 3 18Z' fill='none' stroke='white' stroke-width='1.2'/%3E%3Cpath d='M18 12l6 6-6 6-6-6z' fill='white'/%3E%3C/svg%3E");
-  -webkit-mask-image:linear-gradient(to left,#000 30%,transparent 75%);mask-image:linear-gradient(to left,#000 30%,transparent 75%)}
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M18 3 33 18 18 33 3 18Z' fill='none' stroke='white' stroke-width='1.2'/%3E%3Cpath d='M18 12l6 6-6 6-6-6z' fill='white'/%3E%3C/svg%3E");mask-image:linear-gradient(to left,#000 30%,transparent 75%)}
 .hero-tx{grid-area:t;display:flex;flex-direction:column;gap:6px;min-width:0}
 .hero-tx .hy{display:flex;flex-direction:column;gap:2px}
 .hero-tx .hy b{font-family:var(--f-display);font-weight:800;font-size:clamp(24px,7.4vw,30px);line-height:1.15}
@@ -87,17 +83,17 @@ button:focus-visible{outline-color:var(--brand)}
 @media (max-width:560px){.hero{grid-template-columns:minmax(0,1fr) 112px;grid-template-areas:"t c" "g g" "a a";padding:18px}.hero-ciro .mascot{width:112px;height:112px}}
 @media (min-width:700px){.hero{grid-template-columns:minmax(0,1fr) 150px;padding:26px}.hero-ciro{margin-top:-60px}.hero-ciro .mascot{width:150px;height:150px}}
 /* три быстрые плитки */
-.quick{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.quick{display:grid;grid-auto-columns:minmax(0,1fr);gap:10px}
 .qc{display:flex;flex-direction:column;gap:1px;min-width:0;min-height:80px;text-align:left;font:inherit;color:inherit;background:var(--surface);border:0;border-radius:18px;
   box-shadow:0 4px 0 var(--line);padding:10px 12px 9px;transition:transform .08s,box-shadow .08s}
 button.qc:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 .qc .lbl{font-size:12px;font-weight:600;color:var(--muted)}
-.qc .w{font-size:18px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
-.qc .w.arm{font-size:21px;font-weight:700}.qc .w.arm.sm{font-size:17px}.qc .w.arm.xs{font-size:13.5px}
+.qc .w{font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.qc .w.arm{font-weight:700}
 .qc .m{font-size:12px;line-height:1.3;color:var(--muted)}
-.fact{margin-top:30px;width:100%}
+.fact{width:100%}
 /* дорожка */
-.units{display:flex;flex-direction:column;gap:30px;margin-top:26px}
+.units{display:flex;flex-direction:column;margin-top:26px}
 .band{border-radius:22px}
 .stone{background:var(--sunk);color:var(--muted);box-shadow:0 6px 0 var(--stone)}
 .stone:active{box-shadow:0 2px 0 var(--stone)}
@@ -116,8 +112,8 @@ button.qc:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 .prog i::after{display:none}
 .ex h2{font-size:23px;font-weight:800;line-height:1.2}
 .big{border:0;border-radius:24px;background:var(--surface);box-shadow:0 5px 0 var(--line)}
-.big.glyph{background:linear-gradient(160deg,color-mix(in srgb,var(--stone) 88%,#fff),var(--stone));box-shadow:0 8px 0 var(--stone-deep);margin-bottom:8px;
-  font-weight:800;color:var(--carve);text-shadow:0 2px 0 var(--carve-hi),0 -2px 0 var(--carve-lo)}
+.big.glyph{box-shadow:0 8px 0 var(--stone-deep);margin-bottom:8px;
+  font-weight:800}
 .opts{gap:12px}
 .opt{border:2.5px solid transparent;border-radius:18px;min-height:64px;font-size:19px;font-weight:700;box-shadow:0 var(--edge) 0 var(--line)}
 .opt.arm{font-size:25px;font-weight:600}
@@ -147,26 +143,19 @@ button.qc:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 :root[data-theme="dark"] .end h2{color:var(--apri)}
 .foot-in>span:empty{display:none}
 .qc .w{font-size:16.5px;white-space:nowrap}
-.qc .w.arm{font-size:21px}.qc .w.arm.sm{font-size:15px}.qc .w.arm.xs{font-size:12.5px;white-space:normal}
-@media (max-width:640px){.tabs button[aria-selected="true"]{flex:0 1 auto;padding:0 18px}}
 /* слово дня: видно, что звучит */
 .quick{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
 .quick:has(.wod+.qc){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
 .qc.wod{flex-direction:row;align-items:center;gap:10px;cursor:pointer}
 .qc.wod .qtx{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
 .qc.wod:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
-.qc .w.arm{font-size:24px}.qc .w.arm.sm{font-size:19px}.qc .w.arm.xs{font-size:15px;white-space:normal}
+.qc .w.arm{font-size:24px}
 .fact{margin-top:0}
 /* шесть вкладок */
-@media (max-width:640px){
-  .tabs{padding:6px}
-  .tabs button{flex:1 1 40px;min-width:40px}
-  .tabs button[aria-selected="true"]{flex:0 0 auto;padding:0 14px;gap:6px;font-size:13.5px}
-}
 @media (max-width:1000px) and (min-width:641px){.tabs button{padding:7px 9px}}
 .qc .w.arm.sm{font-size:17px}.qc .w.arm.xs{font-size:14px;white-space:normal}
 .hero-tx .hy b{font-size:clamp(22px,6.6vw,30px)}
-@media (max-width:350px){.tabs button[aria-selected="true"]{flex:1 1 40px;padding:0}.tabs button[aria-selected="true"] span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (max-width:350px){.tabs button[aria-selected="true"]{flex:1 1 40px}.tabs button[aria-selected="true"] span:last-child{overflow:hidden}}
 /* реплика Циро внутри карточки не должна сливаться с ней */
 .box .bubble,.card .bubble,.sheet .bubble,.news-card .bubble{background:var(--bg);box-shadow:none}
 .theme-row{flex-wrap:wrap}
@@ -182,8 +171,8 @@ button.qc:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 .ph-head{border:0;box-shadow:0 5px 0 color-mix(in srgb,var(--pc) 35%,var(--line))}
 .ph-step .go{font-size:14.5px;font-weight:800}
 /* карточка новой буквы — тот же камень, что в заданиях */
-.ex .lc-hero{border:0;border-radius:24px;padding:20px;margin-bottom:8px;background:linear-gradient(160deg,color-mix(in srgb,var(--stone) 88%,#fff),var(--stone));box-shadow:0 8px 0 var(--stone-deep)}
-.ex .lc-hero .gl{font-weight:800;color:var(--carve);text-shadow:0 2px 0 var(--carve-hi),0 -2px 0 var(--carve-lo)}
+.ex .lc-hero{border:0;border-radius:24px;padding:20px;margin-bottom:8px;box-shadow:0 8px 0 var(--stone-deep)}
+.ex .lc-hero .gl{font-weight:800}
 .ex .lc-hero .gl small{font-weight:800;color:inherit}
 .ex .lc-hero .chip{background:var(--surface);box-shadow:0 2px 0 var(--stone-deep)}
 .ex .lc-hero .info{color:var(--ink)}
@@ -194,7 +183,6 @@ button.qc:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 .end .unlock{border-radius:22px}
 .homefoot a{color:var(--accent)}
 /* приветствие новичка */
-.hero.welcome{grid-template-areas:"t c" "s s" "w w" "a a"}
 /* конец урока и новый уровень: короткий праздник */
 .end h2{animation:rise .35s .1s both}
 .unlock{border-radius:22px;background:var(--apri-soft);box-shadow:0 4px 0 var(--apri-deep);animation:unlockin .5s .5s cubic-bezier(.3,1.5,.5,1) both}
@@ -205,9 +193,9 @@ button.qc:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .unlock>b{color:var(--apri)}}
 :root[data-theme="dark"] .unlock>b{color:var(--apri)}
 /* плитка с буквой: ярче, буква гранатовая «вырезанная» (в тёмной — абрикосовая) */
-:root{--slab-a:#F2DED6;--slab-b:#E2C4B9;--slab-edge:#C9A497;--glyph:#8A1F33;--glyph-hi:#FFF4EF;--glyph-lo:#5A1220}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--slab-a:#6A4A4F;--slab-b:#4E3539;--slab-edge:#2E1F22;--glyph:#FFC778;--glyph-hi:rgb(255 255 255/.18);--glyph-lo:#2A1A1D}}
-:root[data-theme="dark"]{--slab-a:#6A4A4F;--slab-b:#4E3539;--slab-edge:#2E1F22;--glyph:#FFC778;--glyph-hi:rgb(255 255 255/.18);--glyph-lo:#2A1A1D}
+:root{--slab-a:#F2DED6;--slab-b:#E2C4B9;--slab-edge:#C9A497;--glyph-hi:#FFF4EF;--glyph-lo:#5A1220}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--slab-a:#6A4A4F;--slab-b:#4E3539;--slab-edge:#2E1F22;--glyph-hi:rgb(255 255 255/.18);--glyph-lo:#2A1A1D}}
+:root[data-theme="dark"]{--slab-a:#6A4A4F;--slab-b:#4E3539;--slab-edge:#2E1F22;--glyph-hi:rgb(255 255 255/.18);--glyph-lo:#2A1A1D}
 .big.glyph,.ex .lc-hero{background:radial-gradient(120% 90% at 30% 15%,var(--slab-a),var(--slab-b));box-shadow:0 8px 0 var(--slab-edge),inset 0 2px 0 rgb(255 255 255/.25)}
 .big.glyph,.ex .lc-hero .gl{color:var(--glyph);text-shadow:0 2px 0 var(--glyph-hi),0 -1px 0 var(--glyph-lo)}
 .match.lt .mi{font-size:30px;min-height:64px}
@@ -273,7 +261,7 @@ a.box.ch-row{flex-direction:row;align-items:center;gap:12px;padding:12px 14px;te
 /* Заморозка серии */
 button.pill{font:inherit;font-weight:800;cursor:pointer}
 .pill .fz{display:inline-flex;margin-left:-2px;color:var(--b3)}.pill .fz .i{width:13px;height:13px}
-.st-head{display:flex;align-items:center;gap:14px;font-weight:700;font-size:16px}
+.st-head{font-weight:700;font-size:16px}
 .st-fl{display:flex;align-items:center;gap:4px;color:var(--accent);font-size:34px;font-weight:800}.st-fl .i{width:34px;height:34px}
 .st-days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px 6px}
 .st-days span{display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -339,9 +327,9 @@ button.ach:active{transform:translateY(2px)}
 .st-nav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
 /* Истории: шаги, обложка, лента дат, слова */
 .st-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--sunk);padding:4px;border-radius:16px}
-.st-steps button{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;border-radius:12px;padding:7px 2px;background:transparent;font-size:12.5px;font-weight:700;color:var(--muted)}
+.st-steps button{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;border-radius:12px;padding:7px 2px;background:transparent;font-weight:700;color:var(--muted)}
 .st-steps button b{font-size:15px}
-.st-steps button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.st-steps button[aria-selected="true"]{box-shadow:0 1px 3px rgb(0 0 0/.12)}
 .st-steps button[aria-disabled="true"]{opacity:.55}
 .st-msg{margin:-6px 0 0;text-align:center}
 .st-about p{margin:0;font-size:16px;line-height:1.6}.st-about p+p{margin-top:10px}
@@ -350,8 +338,8 @@ button.ach:active{transform:translateY(2px)}
 .st-time li::before{content:"";position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--surface)}
 .st-time b{font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--accent) 60%,var(--ink))}.st-time span{font-size:14.5px}
 .st-words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.st-w{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"a s" "r s" "m s";align-items:center;column-gap:8px;background:var(--bg);border-radius:14px;padding:10px 10px 10px 12px}
-.st-w .arm{grid-area:a;font-size:20px;font-weight:600}.st-w .spk2{grid-area:s;flex-direction:column;gap:6px}.st-w .r{grid-area:r;font-size:13px;color:var(--muted)}.st-w .m{grid-area:m;font-size:14px;font-weight:600}
+.st-w{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;background:var(--bg);border-radius:14px;padding:10px 10px 10px 12px}
+.st-w .arm{grid-area:a;font-size:20px;font-weight:600}.st-w .spk2{grid-area:s}.st-w .r{grid-area:r;font-size:13px;color:var(--muted)}.st-w .m{grid-area:m;font-size:14px;font-weight:600}
 .st-soon h3{margin:0}.st-soon-l{display:flex;flex-wrap:wrap;gap:6px}.st-soon-l span{background:var(--sunk);border-radius:99px;padding:5px 12px;font-size:13.5px;font-weight:600;color:var(--muted)}
 /* Задания дня */
 .dq{background:var(--surface);border-radius:22px;padding:14px 16px;box-shadow:0 var(--edge) 0 var(--line);display:flex;flex-direction:column;gap:11px}
@@ -421,12 +409,11 @@ button.ach:active{transform:translateY(2px)}
 @media (max-width:380px){.pf-btn{gap:7px;padding:10px 8px}.pf-bi,.pf-bi .mascot{width:38px;height:38px}.pf-bi.star{border-radius:11px}.pf-bi.star .i{width:20px;height:20px}.pf-btn b{font-size:14px}}
 @media (max-width:340px){.pf-btn{flex-direction:column;align-items:flex-start;gap:6px;padding:10px 12px}}
 /* Новичок: выбор — с нуля или тест на уровень */
-.hero.welcome{grid-template-areas:"t c" "s s" "w w" "a a"}
-.w-start{grid-area:a;display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:center}
-.w-start>span{font-weight:800;font-size:16px}
+.w-start{grid-area:a;display:flex;flex-direction:column;align-items:stretch}
+.w-start>span{font-weight:800}
 .w-start .btn{width:100%;margin:0}
-.w-start .w-test{background:rgb(255 255 255/.16);color:#fff;box-shadow:inset 0 0 0 2px rgb(255 255 255/.55)}
-.w-start small{font-size:13px;opacity:.85;line-height:1.35}
+.w-start .w-test{color:#fff}
+.w-start small{font-size:13px;line-height:1.35}
 /* Картинка истории-события (герб и т. п.) */
 /* Слова истории: кнопки звука — строкой под словом, чтобы длинное слово не выталкивало их за край */
 .st-words{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
@@ -475,7 +462,7 @@ button.ach:active{transform:translateY(2px)}
 .qhead h2{position:relative;flex:1;margin:0 0 18px;background:var(--surface);border-radius:18px;padding:12px 14px;box-shadow:0 3px 0 var(--line);font-size:19px;font-weight:800;line-height:1.25}
 .qhead h2::before{content:"";position:absolute;left:-7px;bottom:14px;width:14px;height:14px;background:inherit;transform:rotate(45deg);border-radius:3px}
 @media (max-width:360px){.qhead .mascot{width:66px;height:66px}.qhead h2{font-size:17px}}
-@media not ((hover:hover) and (pointer:fine)){.opt .k{display:none}.opts.one .opt{padding-left:14px}}
+@media not ((hover:hover) and (pointer:fine)){.opt .k,.kbd-tip{display:none}.opts.one .opt{padding-left:14px}}
 .lcount{flex:none;font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap}
 /* 3. Истории «скоро»: каменная плитка с первой буквой имени */
 .st-soonp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}

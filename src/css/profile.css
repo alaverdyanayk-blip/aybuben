@@ -1,9 +1,9 @@
 /* profile */
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.card{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:14px;display:flex;gap:10px;align-items:center}
+.card{background:var(--surface);border-radius:var(--r);padding:14px;display:flex;gap:10px;align-items:center}
 .card .v{font-size:22px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .card .l{font-size:12.5px;color:var(--muted)}
-.box{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px}
+.box{background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:12px}
 .box h3{margin:0;font-size:16px}
 .week svg{width:100%;height:auto;display:block}
 .agrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -12,11 +12,10 @@
 .ach.on .ic{background:var(--gold);color:#3A2600}
 .ach b{font-size:14px}
 .ach span{font-size:12.5px;color:var(--muted)}
-.ach:not(.on){opacity:.7}
 .goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 .goals button{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:10px;text-align:left;display:flex;flex-direction:column}
 .goals button b{font-size:14px} .goals button span{font-size:12.5px;color:var(--muted)}
-.goals button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.goals button[aria-pressed="true"]{border-color:var(--accent)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0}
 .switch{width:48px;height:28px;border-radius:99px;border:0;background:var(--line);position:relative;flex:none}
@@ -25,9 +24,9 @@
 .switch[aria-checked="true"]::after{left:23px}
 .note{font-size:13px;color:var(--muted);margin:0}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
-.label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.label{font-size:12px;color:var(--muted);font-weight:700}
 .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
-.gcard{display:flex;gap:14px;align-items:stretch;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:0 4px 0 var(--line);transition:transform .1s}
+.gcard{display:flex;gap:14px;align-items:stretch;text-align:left;background:var(--surface);border-radius:var(--r);padding:12px}
 .gcard:hover{transform:translateY(-2px);border-color:var(--c)}
 .gart{flex:none;width:78px;min-height:96px;border-radius:12px;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;box-shadow:inset 0 -5px 0 rgb(0 0 0/.18)}
 .gtx{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -49,12 +48,12 @@
 .timebar{height:12px;border-radius:9px;background:var(--sunk);overflow:hidden}
 .timebar i{display:block;height:100%;width:100%;background:var(--c);transition:width .2s linear}
 .sprint{display:flex;flex-direction:column;gap:10px}
-.eq{text-align:center;color:var(--muted);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.eq{text-align:center;color:var(--muted);font-weight:700;font-size:13px}
 .sprint.ok .big{border-color:var(--good)}.sprint.no .big{border-color:var(--bad)}
 .gbig{flex:1;font-size:16px;padding:18px 10px}
 .memo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .mcard{position:relative;aspect-ratio:3/4;max-width:100%;border:0;background:none;padding:0;perspective:700px}
-.mf{position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .35s;font-weight:700;font-size:15px;overflow-wrap:anywhere;text-align:center;line-height:1.2}
+.mf{position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:6px;-webkit-backface-visibility:hidden;transition:transform .35s;font-weight:700;font-size:15px;overflow-wrap:anywhere;text-align:center;line-height:1.2}
 .mf.back{background:var(--c);color:rgb(255 255 255/.75);font-size:34px;box-shadow:inset 0 -5px 0 rgb(0 0 0/.18)}
 .mf.face{background:var(--surface);border:2px solid var(--line);transform:rotateY(180deg)}
 .mf.face.arm{font-family:var(--f-arm);font-size:clamp(16px,4.5vw,21px);font-weight:500}

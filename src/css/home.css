@@ -8,8 +8,8 @@
 @keyframes jump{30%{transform:translateY(-16px) scale(1.04,.95)}62%{transform:translateY(0) scale(.96,1.04)}}
 .m-shake{animation:shake .5s}
 @keyframes shake{20%,60%{transform:translateX(-5px) rotate(-5deg)}40%,80%{transform:translateX(5px) rotate(5deg)}}
-.bubble{position:relative;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:12px 15px}
-.bubble::before{content:"";position:absolute;left:-9px;top:24px;width:14px;height:14px;background:inherit;border:inherit;border-top:0;border-right:0;border-radius:0 0 0 4px;transform:rotate(45deg)}
+.bubble{position:relative;background:var(--surface);border-radius:18px;padding:12px 15px}
+.bubble::before{content:"";position:absolute;left:-9px;top:24px;width:14px;height:14px;background:inherit;border-radius:0 0 0 4px;transform:rotate(45deg)}
 .bubble p{margin:0}.bubble p+p{margin-top:6px}
 .bubble .hy{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:19px}
 .bubble .hy b{font-family:var(--f-arm);font-weight:700}
@@ -19,30 +19,26 @@
 .ciro-say .bubble{flex:1;min-width:0}
 @media (max-width:520px){.ciro-say.stack{flex-direction:column;gap:14px}.ciro-say.stack .mascot{width:64px;height:64px}.ciro-say.stack .bubble::before{left:24px;top:-9px;transform:rotate(135deg)}}
 /* главный экран */
-.home{display:flex;flex-direction:column;gap:14px}
-.hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:120px minmax(0,1fr);grid-template-areas:"c b" "c g" "c a";gap:12px 18px;align-items:center;
-  background:var(--surface);border:1.5px solid var(--line);border-radius:24px;padding:18px 20px;box-shadow:0 4px 0 var(--line)}
+.home{display:flex;flex-direction:column}
+.hero{position:relative;isolation:isolate;grid-template-columns:120px minmax(0,1fr)}
 .hero::after{content:"";position:absolute;z-index:-1;left:-50px;bottom:-70px;width:220px;height:220px;border-radius:50%;background:var(--accent-soft)}
-.hero-ciro{grid-area:c;border:0;background:none;padding:0;align-self:center}
-.hero-ciro .mascot{width:120px;height:120px}
-.hero .bubble{grid-area:b}.hero .goal{grid-area:g}.hero .cta{grid-area:a}
+.hero-ciro{border:0;background:none;padding:0;align-self:center}
+.hero .bubble{grid-area:b}
 .goal{display:flex;flex-direction:column;gap:6px}
 .bar{height:14px;border-radius:99px;background:var(--sunk);overflow:hidden}
 .bar i{position:relative;display:block;height:100%;min-width:14px;background:var(--gold);border-radius:99px;transition:width .5s}
 .bar i::after{content:"";position:absolute;left:6px;right:6px;top:3px;height:3px;border-radius:99px;background:#fff;opacity:.35}
 .bar.good i{background:var(--good)}
 .cta{display:flex;align-items:center;justify-content:center;gap:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:560px){.hero{grid-template-columns:84px minmax(0,1fr);grid-template-areas:"c b" "g g" "a a";padding:16px}.hero-ciro .mascot{width:84px;height:84px}}
-.tile2{display:flex;align-items:center;gap:14px;background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:14px 16px;box-shadow:0 3px 0 var(--line);text-align:left;min-width:0}
-.tile2 .lbl{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:var(--accent)}
+@media (max-width:560px){.hero{grid-template-columns:84px minmax(0,1fr)}}
+.tile2{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:20px;padding:14px 16px;text-align:left;min-width:0}
+.tile2 .lbl{font-size:11.5px;font-weight:800;color:var(--accent)}
 .tile2 .tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
 .wod .w{font-family:var(--f-arm);font-size:28px;font-weight:600;line-height:1.2}
 .wod .m{color:var(--muted);font-size:14px}
 .fact{cursor:pointer;font:inherit;color:inherit}
-.fact .mascot{width:58px;height:58px}
-.fact .ft{font-size:14px;line-height:1.45}
 .fact .ft b{font-family:var(--f-arm)}
-.fact .more{font-size:12px;color:var(--muted);font-weight:600}
+.fact .more{color:var(--muted);font-weight:600}
 .fact:hover{border-color:var(--accent)}
 /* урок */
 .combo .chipf{display:inline-flex;align-items:center;gap:4px;background:var(--accent-soft);color:var(--accent);padding:3px 10px 3px 7px;border-radius:99px}
@@ -50,21 +46,19 @@
 .prog i{position:relative}.prog i::after{content:"";position:absolute;left:8px;right:8px;top:3px;height:4px;border-radius:99px;background:#fff;opacity:.3}
 .end .bubble{max-width:420px}
 .end .bubble::before{left:50%;top:-9px;margin-left:-7px;transform:rotate(135deg)}
-.unlock{display:flex;flex-direction:column;gap:10px;align-items:center;background:var(--accent-soft);border-radius:18px;padding:14px;width:100%}
-.unlock>b{font-size:17px}
+.unlock{display:flex;flex-direction:column;gap:10px;align-items:center;padding:14px;width:100%}
 .unlock-item{display:flex;align-items:center;gap:12px;text-align:left}
 .unlock-item .mascot{width:70px;height:70px}
-.btn.sm{padding:8px 14px;font-size:12.5px;margin-top:6px}
+.btn.sm{margin-top:6px}
 /* гардероб */
 .wr{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:start}
 .wr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
 .wr-item{display:flex;flex-direction:column;align-items:center;gap:3px;border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:10px 6px;text-align:center}
 .wr-item .mascot{width:60px;height:60px}
 .wr-item b{font-size:13px}.wr-item span{font-size:11.5px;color:var(--muted);line-height:1.3}
-.wr-item.on{border-color:var(--accent);background:var(--accent-soft)}
+.wr-item.on{border-color:var(--accent)}
 .wr-item:disabled{cursor:default}.wr-item:disabled .mascot{filter:grayscale(1);opacity:.45}
 @media (max-width:520px){.wr{grid-template-columns:1fr}}
-.box,.card{box-shadow:0 3px 0 var(--line)}
 /* свёрнутые разделы */
 .band.mini{width:100%;border:0;text-align:left;padding:12px 16px;gap:12px;font:inherit;color:#fff;cursor:pointer}
 .band.mini.lock{background:var(--sunk);color:var(--muted);box-shadow:0 4px 0 var(--line)}
@@ -80,7 +74,5 @@
 /* кнопка «к уроку» */
 /* тренировка на главной */
 /* алфавит: изученные */
-.at{position:relative}
-.at.learned{border-color:color-mix(in srgb,var(--gold) 70%,var(--line));box-shadow:0 3px 0 var(--gold-deep);background:color-mix(in srgb,var(--gold) 9%,var(--surface))}
 .at.learned::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--good)}
 .at:not(.learned) .gl{opacity:.8}

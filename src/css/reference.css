@@ -9,11 +9,11 @@
 .at .sd{font-size:13px;color:var(--muted);font-weight:600}
 [hidden]{display:none!important}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 14px;font-weight:600}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.seg button{border-radius:999px;padding:5px 14px;font-weight:600}
+.seg button[aria-pressed="true"]{border-color:var(--ink)}
 /* rules */
 .rules{display:flex;flex-direction:column;gap:12px}
-.rule{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r)}
+.rule{background:var(--surface);border-radius:var(--r)}
 .rule summary{cursor:pointer;padding:14px 16px;font-weight:700;display:flex;justify-content:space-between;gap:10px;list-style:none}
 .rule summary::-webkit-details-marker{display:none}
 .rule summary span{color:var(--muted);font-weight:500;font-size:13px}
