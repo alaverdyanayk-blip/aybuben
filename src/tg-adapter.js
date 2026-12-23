@@ -34,7 +34,7 @@
 
   // Кнопка «Назад» в шапке Телеграма закрывает урок, игру или окно
   var layer=document.getElementById('layer'),BB=tg.BackButton;
-  var subPage=function(){return /^#phrases\/./.test(location.hash)};
+  var subPage=function(){var m=/^#(phrases|stories)\/./.exec(location.hash);return m&&m[1]};   // раздел, в который вернуться
   function syncBack(){(layer&&layer.children.length)||subPage()?BB.show():BB.hide()}
   if(layer){new MutationObserver(syncBack).observe(layer,{childList:true});syncBack()}
   window.addEventListener('hashchange',syncBack);
@@ -43,7 +43,7 @@
     if(sc){var c=sc.querySelector('[data-close]');if(c)c.click();else sc.click();return}
     if(document.getElementById('lesson')&&window.quitLesson)return quitLesson();
     if(document.getElementById('game')&&window.closeGame)return closeGame();
-    if(subPage())location.hash='phrases';
+    var up=subPage();if(up)location.hash=up;
   });
 
   // Прогресс в облаке Телеграма: виден на телефоне и компьютере, не теряется при очистке кэша

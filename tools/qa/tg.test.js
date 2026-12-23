@@ -16,7 +16,7 @@ async function page(b,{st=null,search='',hash='',sp='',serverOn=false,write=true
     window.Telegram={WebApp:{initData:'user=%7B%22id%22%3A1%7D&hash=x',initDataUnsafe:{user:{id:1},start_param:${JSON.stringify(sp)}},colorScheme:'dark',platform:'ios',version:'8.0',
       ready(){},expand(){},onEvent(){},offEvent(){},setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){},disableVerticalSwipes(){},isVersionAtLeast:()=>true,
       CloudStorage:{setItem(k,v,cb){__cloud[k]=v;cb&&cb(null,true)},getItem(k,cb){cb(null,__cloud[k]||'')},getItems(ks,cb){const o={};ks.forEach(k=>o[k]=__cloud[k]||'');cb(null,o)},getKeys(cb){cb(null,Object.keys(__cloud))},removeItems(ks,cb){ks.forEach(k=>delete __cloud[k]);cb&&cb(null,true)},removeItem(k,cb){delete __cloud[k];cb&&cb(null,true)}},
-      BackButton:{show(){},hide(){},onClick(){},offClick(){}},HapticFeedback:{impactOccurred(){},notificationOccurred(){},selectionChanged(){}},
+      BackButton:{show(){__tg.bb=1},hide(){__tg.bb=0},onClick(f){__tg.back=f},offClick(){}},HapticFeedback:{impactOccurred(){},notificationOccurred(){},selectionChanged(){}},
       openTelegramLink(u){__tg.push(['link',u])},openLink(u){__tg.push(['ext',u])},
       requestWriteAccess(cb){__tg.push(['write']);setTimeout(()=>cb(${write}),30)}}}`}));
   if(st)await p.addInitScript(s=>{if(!sessionStorage.__seeded){localStorage.setItem('aybuben-v2',JSON.stringify(s));sessionStorage.__seeded=1}},st);
@@ -41,6 +41,11 @@ test('после первого урока Циро спрашивает про 
   const st=await p.evaluate(()=>({n:S.notif,tg:__tg}));if(!st.n||!st.n.on)out.push('напоминания не включились: '+JSON.stringify(st.n));if(!st.tg.some(x=>x[0]==='write'))out.push('Телеграм не спросил разрешение');
   if(!ev(p,'nt_yes').length)out.push('нет события nt_yes');
   const u=p.calls.filter(c=>c[0]==='/u'&&c[1].notif&&c[1].notif.on).pop();if(!u)out.push('сервер не узнал о включении');if(!u||!u[1].info||!(u[1].info.l>0)||!u[1].info.nx)out.push('в /u нет прогресса: '+JSON.stringify(u&&u[1].info));
+  return out.concat(p.errs)});
+test('кнопка «Назад» Телеграма: на странице ситуации и истории видна и ведёт в свой раздел',async b=>{const out=[],p=await page(b);
+  for(const [h,up] of [['phrases/taxi','#phrases'],['stories/nzhdeh','#stories']]){await p.evaluate(h=>{location.hash=h},h);await p.waitForTimeout(120);
+    if(await p.evaluate(()=>__tg.bb)!==1)out.push(h+': кнопки нет');await p.evaluate(()=>__tg.back());await p.waitForTimeout(120);
+    const r=await p.evaluate(()=>[location.hash,__tg.bb]);if(r[0]!==up)out.push(h+' → '+r[0]);if(r[1]!==0)out.push(up+': кнопка осталась')}
   return out.concat(p.errs)});
 test('«Да» не отменяется медленным старым ответом сервера',async b=>{const out=[],p=await page(b,{slowFirstU:2500});
   await p.waitForTimeout(800);   // первый /u (без настроек) уже ушёл и висит
