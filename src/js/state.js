@@ -105,5 +105,5 @@ function applyFreeze(){if(!S.lastDay||!S.streak||window.__cloudPending)return 0;
   S.frzDays=S.frzDays.slice(-60);S.frzUsed=(S.frzUsed|0)+miss;
   const y=new Date(t+'T12:00');y.setDate(y.getDate()-1);S.lastDay=dstr(y);FRZ.saved+=miss;save();return miss}
 const level=()=>Math.floor(S.xp/100)+1;
-const unlocked=i=>S.unlockAll||i===0||!!S.done[LESSONS[i].id]||LESSONS.slice(0,i).every(l=>S.done[l.id]);
+const unlocked=i=>S.unlockAll||i===0||!!S.done[LESSONS[i].id]||LESSONS.findIndex(l=>!S.done[l.id])>=i;
 function checkAch(){const n=[];ACH.forEach(a=>{if(!S.ach[a.id]&&a.ok()){S.ach[a.id]=today();n.push(a)}});save();return n}

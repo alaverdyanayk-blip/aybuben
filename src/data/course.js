@@ -249,4 +249,4 @@ UNITS.push({k:'Раздел 16',t:'Литературный язык',d:'Как 
   UNITS.length=0;order.forEach(u=>UNITS.push(u));
 })();
 const LESSONS=[];
-UNITS.forEach((u,ui)=>u.lessons.forEach(l=>{l.unit=ui;LESSONS.push(l)}));
+UNITS.forEach((u,ui)=>u.lessons.forEach(l=>{l.unit=ui;l.gi=LESSONS.length;LESSONS.push(l)}));

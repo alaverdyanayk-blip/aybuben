@@ -13,7 +13,6 @@ function gameMax(){if(S.unlockAll)return 6;let m=1;for(let n=1;n<=6;n++){const i
 function recKey(id,mode){if(id==='memo')return mode&&mode!=='w6'?'memo_'+mode:'memo';if(id==='fall')return mode==='words'?'fall_words':'fall';return id}
 function defMode(g){return g.modes?(((S.gameMode||{})[g.id])||g.modes[0][0]):null}
 /* наборы слов */
-function setLabel(st){return st.k==='abc'?`буквы 1–${st.lvl}`:st.k==='all'?'все слова':(THEMES.find(t=>t.id===st.id)||{t:'тема'}).t}
 function gWords(){const st=G.set;if(st.k==='abc')return wordsUpTo(st.lvl);if(st.k==='all')return WORDS;const th=THEMES.find(t=>t.id===st.id);return th?th.words:WORDS}
 function gLetters(){return G.set.k==='abc'?lettersUpTo(G.set.lvl):LETTERS}
 function usesWords(){const g=G.g;return !((g.id==='fall'||g.id==='memo')&&G.mode==='letters')}
@@ -74,7 +73,7 @@ function gameIntro(){gStop();const g=G.g,mx=gameMax(),rk=recKey(g.id,G.mode),st=
    ${g.modes?`<div class="gpick"><span class="label">Режим</span><div class="chips">${g.modes.map(([v,t])=>`<button class="chip2" data-mode="${v}" aria-pressed="${G.mode===v}">${t}</button>`).join('')}</div></div>`:''}
    <div class="gpick"><span class="label">${words?'Слова из букв разделов':'Буквы разделов'}</span><div class="chips">${Array.from({length:mx},(_,i)=>i+1).map(n=>`<button class="chip2 num" data-abc="${n}" aria-pressed="${sel('abc',n)}" aria-label="Разделы 1–${n}">1–${n}</button>`).join('')}</div></div>
    ${words?`<div class="gpick"><span class="label">Или тема</span><div class="chips"><button class="chip2" data-all="1" aria-pressed="${sel('all')}">Все слова</button>${THEMES.map(t=>`<button class="chip2" data-th="${t.id}" aria-pressed="${sel('theme',t.id)}">${esc(t.t)}</button>`).join('')}</div></div>`:''}
-   <p class="note">Набор: ${setLabel(G.set)} · ${cnt}${st?` · рекорд: ${st.best} ${g.unit}`:''}</p>${err?`<p class="gwarn">${err}</p>`:''}</div>`;
+   <p class="note">Набор: ${setLabel()} · ${cnt}${st?` · рекорд: ${st.best} ${g.unit}`:''}</p>${err?`<p class="gwarn">${err}</p>`:''}</div>`;
   const keep=()=>{S.gameSet=G.set;S.gameMode=S.gameMode||{};if(G.mode)S.gameMode[g.id]=G.mode;save();gameIntro()};
   document.querySelectorAll('#gbody [data-mode]').forEach(b=>b.onclick=()=>{G.mode=b.dataset.mode;keep()});
   document.querySelectorAll('#gbody [data-abc]').forEach(b=>b.onclick=()=>{G.set={k:'abc',lvl:+b.dataset.abc};keep()});
@@ -155,7 +154,7 @@ PLAY.echo=function(){gStop();const all=gWords(),pool=all.filter(w=>hasAudio(w.a)
     const w=words[round],opts=spellingOpts(w,all);G.cur=w;G.opts=opts;G.done=false;
     gstat(`<span class="pill">${round+1}/${N}</span><span class="pill">${IC.star}${right}</span>`);
     $('#gbody').innerHTML=`<h2>Что сказал Циро?</h2><div class="big"><div class="listen-row">${spk(w.a,'huge')}${spkSlow(w.a)}</div></div><div class="opts">${opts.map((o,i)=>`<button class="opt arm" data-i="${i}"><span class="k">${i+1}</span>${esc(o)}</button>`).join('')}</div>`;
-    gfoot(`<span style="color:var(--muted)">Пробел — послушать ещё раз</span><span></span>`);
+    gfoot(`<span class="kbd-tip" style="color:var(--muted)">Пробел — послушать ещё раз</span><span></span>`);
     document.querySelectorAll('#gbody .opt').forEach(b=>b.onclick=()=>G.answer&&G.answer(+b.dataset.i));
     G.replay=()=>say(w.a);G.timers.push(setTimeout(()=>say(w.a),150))}
   G.answer=i=>{if(G.done)return;G.done=true;const w=G.cur,ok=G.opts[i]===w.a;

@@ -12,7 +12,7 @@ function stepOf(l){const u=UNITS[l.unit],m=/^ab(\d)/.exec(l.id);return u.alpha&&
 function renderLearn(){
   const curIdx=LESSONS.findIndex((l,i)=>unlocked(i)&&!S.done[l.id]);
   const g=ciroGreet(),stt=ciroStatus(),tx=todayXP(),pct=Math.min(100,Math.round(tx/S.goal*100));
-  const kn=new Set(LETTERS.filter(letterLearned).map(l=>l.k)),wr=WORDS.filter(w=>hasAudio(w.a)&&readable(w,kn)),wpool=wr.length>=5?wr:WORDS.filter(w=>hasAudio(w.a)),wod=wpool.length?wpool[Math.floor(Date.now()/864e5)%wpool.length]:null;
+  const kn=learnedSet(),wr=WORDS.filter(w=>hasAudio(w.a)&&readable(w,kn)),wpool=wr.length>=5?wr:WORDS.filter(w=>hasAudio(w.a)),wod=wpool.length?wpool[Math.floor(Date.now()/864e5)%wpool.length]:null;
   if(S.factI==null)S.factI=Math.floor(Math.random()*FACTS.length);
   const ctaLabel=curIdx<0?'Тренировка':(!S.xp?'Начать первый урок':`Продолжить · ${LESSONS[curIdx].t}`);
   const due=dueKeys().length,wl=wod?[...wod.a].length:0;
@@ -44,8 +44,8 @@ function renderLearn(){
   <div class="units">`;
   const curUnit=curIdx<0?-1:LESSONS[curIdx].unit;
   /* Закрытые разделы дальше ближайшего — одной карточкой «Ещё N разделов впереди» (до нажатия «Показать все») */
-  const ahead=curUnit<0||AHEAD?[]:UNITS.map((u,ui)=>ui).filter(ui=>ui>curUnit+1&&!EXPANDED.has(ui)&&UNITS[ui].lessons.every(l=>!unlocked(LESSONS.indexOf(l))));
-  UNITS.forEach((u,ui)=>{const dn=u.lessons.filter(l=>S.done[l.id]).length,all=dn===u.lessons.length,locked=u.lessons.every(l=>!unlocked(LESSONS.indexOf(l)));
+  const ahead=curUnit<0||AHEAD?[]:UNITS.map((u,ui)=>ui).filter(ui=>ui>curUnit+1&&!EXPANDED.has(ui)&&UNITS[ui].lessons.every(l=>!unlocked(l.gi)));
+  UNITS.forEach((u,ui)=>{const dn=u.lessons.filter(l=>S.done[l.id]).length,all=dn===u.lessons.length,locked=u.lessons.every(l=>!unlocked(l.gi));
     if(ahead.length>1&&ahead.includes(ui)){if(ui===ahead[0]){const ts=ahead.map(i=>UNITS[i].t);
       html+=`<section class="unit"><button class="ahead" id="ahead" aria-expanded="false"><b>Ещё ${ahead.length} ${plural(ahead.length,'раздел','раздела','разделов')} впереди</b><span>${esc(ts.slice(0,6).join(', '))}${ts.length>6?' и другие':''}</span><em>Показать все</em></button></section>`}return}
     const compact=!EXPANDED.has(ui)&&((all&&ui!==curUnit)||(locked&&curUnit>=0&&ui>curUnit+1));
@@ -72,16 +72,16 @@ function renderLearn(){
 }
 const EXPANDED=new Set();let AHEAD=false,STEPS_ALL=false;   // «Показать все» под путём, «Все» шаги алфавита
 /* Путь уроков списком (макет главной 13.12): текущий урок крупно со словом «Сейчас», остальные — кружок с буквой и название */
-function lessonRow(l,curIdx){const gi=LESSONS.indexOf(l),open=unlocked(gi),done=S.done[l.id]||0,cur=gi===curIdx,upd=cur&&!done&&updGap(gi);
+function lessonRow(l,curIdx){const gi=l.gi,open=unlocked(gi),done=S.done[l.id]||0,cur=gi===curIdx,upd=cur&&!done&&updGap(gi);
   const g=esc(l.g),cls=`node ${done?'done':open?'open':'lock'}${cur?' cur':''}`,lab=`${esc(l.t)}${open?'':' (закрыто)'}`;
   const stars=done?`<span class="lv" aria-hidden="true">${[0,1,2].map(i=>`<b class="${i<Math.min(3,done)?'on':''}"></b>`).join('')}</span>`:'';
   if(cur)return `${upd?`<div class="ciro-say upd">${mascot('happy','m-idle')}<div class="bubble"><p><b>Я обновился!</b> Здесь есть новенькое, пройдите этот урок.</p></div></div>`:''}<button class="${cls}" data-l="${gi}" aria-label="${lab}"><span class="stone ${l.g.length>2?'w':''}">${g}</span><span class="nd-tx"><small>Сейчас</small><b>${esc(l.t)}</b>${stars}</span><span class="nd-go">${done?'Повторить':lsGet(l.id)?'Дальше':'Начать'}</span></button>`;
   return `<button class="${cls}" data-l="${gi}" aria-label="${lab}"><span class="stone ${l.g.length>2?'w':''}">${g}</span><span class="nd-tx"><b>${esc(l.t)}</b>${stars}</span></button>`}
 /* Алфавит по шагам: пройденный шаг одной строкой, текущий и следующий открыты, дальние — одной карточкой «Ещё N шагов» */
 function alphaSteps(u,curIdx){const steps=[];u.lessons.forEach(l=>{if(l.sub||!steps.length)steps.push({sub:l.sub,ls:[]});steps[steps.length-1].ls.push(l)});
-  const cs=steps.findIndex(st=>st.ls.some(l=>LESSONS.indexOf(l)===curIdx));let out='<section class="unit alpha">',far=[];
+  const cs=steps.findIndex(st=>st.ls.some(l=>l.gi===curIdx));let out='<section class="unit alpha">',far=[];
   steps.forEach((st,si)=>{const dn=st.ls.filter(l=>S.done[l.id]).length,all=dn===st.ls.length,n=st.sub.n;
-    if(all&&si!==cs&&!STEPS_ALL){out+=`<button class="step-done" data-l="${LESSONS.indexOf(st.ls[0])}" aria-label="Шаг ${n}: ${esc(st.sub.t)}, пройден. Повторить"><span class="sd-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="sd-tx"><b>Шаг ${n} · ${esc(st.sub.t)}</b><small>пройден, ${st.ls.length} ${plural(st.ls.length,'урок','урока','уроков')}</small></span><span class="sd-go">Повторить</span></button>`;return}
+    if(all&&si!==cs&&!STEPS_ALL){out+=`<button class="step-done" data-l="${st.ls[0].gi}" aria-label="Шаг ${n}: ${esc(st.sub.t)}, пройден. Повторить"><span class="sd-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="sd-tx"><b>Шаг ${n} · ${esc(st.sub.t)}</b><small>пройден, ${st.ls.length} ${plural(st.ls.length,'урок','урока','уроков')}</small></span><span class="sd-go">Повторить</span></button>`;return}
     if(cs>=0&&si>cs+1&&!STEPS_ALL){far.push(st);return}
     out+=`<div class="step"><div class="sp-h"><span>Шаг ${n} из ${steps.length}</span><span class="sp-l arm" aria-hidden="true">${st.sub.letters.replace(/ /g,'')}</span></div><h3>${esc(st.sub.t)}</h3><div class="nodes">${st.ls.map(l=>lessonRow(l,curIdx)).join('')}</div></div>`});
   if(far.length)out+=`<button class="steps-ahead" id="steps-all">${mascot('wow')}<span class="sa-tx"><b>Ещё ${far.length} ${plural(far.length,'шаг','шага','шагов')} до конца алфавита</b><small>${esc(far.map(st=>st.sub.t).join(', '))}</small></span><span class="sa-go">Все</span></button>`;

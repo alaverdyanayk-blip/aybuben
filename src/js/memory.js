@@ -12,7 +12,8 @@ const recall=m=>Math.pow(2,-((nowS()-m[1])/86400)/Math.max(0.05,m[0]));
 let _wordBy=null;
 const wordBy=a=>{if(!_wordBy||_wordBy.size!==WORDS.length){_wordBy=new Map();WORDS.forEach(w=>_wordBy.set(w.a,w))}return _wordBy.get(a)};
 function dueKeys(){const kn=learnedSet();return Object.keys(S.mem).filter(k=>{const m=S.mem[k];if(!Array.isArray(m)||!(recall(m)<0.5))return false;if(k[0]==='#')return kn.has(k.slice(1));const w=wordBy(k);return !!w&&readable(w,kn)}).sort((a,b)=>recall(S.mem[a])-recall(S.mem[b]))}
-function learnedSet(){return new Set(LETTERS.filter(letterLearned).map(l=>l.k))}
+/* Буквы из пройденных уроков; w — урок на слова, он буквы не открывает */
+function learnedSet(){const k=new Set();LESSONS.forEach(l=>{if(l.abc&&S.done[l.id]&&!/w$/.test(l.id))l.abc.forEach(x=>k.add(x))});return k}
 function reviewEx(key){const kn=learnedSet(),lp=LETTERS.filter(x=>kn.has(x.k));
   if(key[0]==='#'){const l=BY[key.slice(1)];if(!l)return null;const st=lp.length>=4;const r=Math.random();return caseable(l)&&r<.25?qCase(l,st?lp:LETTERS):r<.62?qS2L(l,st?lp:LETTERS,st):qL2S(l,st?lp:LETTERS,st)}
   const w=WORDS.find(x=>x.a===key);if(!w)return null;const pool=WORDS.filter(x=>readable(x,kn)),pl=pool.length>=6?pool:WORDS;

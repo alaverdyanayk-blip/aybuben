@@ -42,12 +42,15 @@ function renderRules(){
   wireRefTabs();
   if(REF.tab==='rules'){const items=[];UNITS.forEach(u=>{if(u.alpha||u.theme)return;u.lessons.forEach(l=>items.push({u,l}))});
     $('#refbody').innerHTML=`<div style="display:flex;flex-direction:column;gap:14px"><p class="intro">Краткий справочник литературной нормы: всё, что объясняется в уроках, собрано здесь.</p><div class="rules">${items.map(({u,l},i)=>`<details class="rule" ${i===0?'open':''}><summary>${esc(l.t)}<span>${esc(u.t)}</span></summary><div class="teach">${l.teach}</div></details>`).join('')}</div></div>`;return}
-  $('#refbody').innerHTML=`<div class="dict"><input id="dq" type="search" placeholder="Поиск: по-русски, по-армянски или как звучит" value="${esc(REF.q)}" autocomplete="off">
+  $('#refbody').innerHTML=`<div class="dict"><input id="dq" type="search" placeholder="Поиск: слово, перевод, звучание" value="${esc(REF.q)}" autocomplete="off">
     <div class="thchips"><button data-th="" aria-pressed="${!REF.th}">Все</button>${THEMES.map(th=>`<button data-th="${th.id}" aria-pressed="${REF.th===th.id}">${esc(th.t)}</button>`).join('')}</div><div id="dlist"></div></div>`;
+  /* Длинный список рисуется в два приёма: сначала то, что видно на экране, остальное — сразу после первого кадра */
+  const FIRST=24,row=w=>`<div class="dcard"><div class="dtx"><span class="dw">${esc(w.a)}</span><span class="dr">«${esc(w.r)}»</span><span class="dm">${esc(w.m)}</span></div>${spk2(w.a)}</div>`;
   const draw=()=>{const q=REF.q.trim().toLowerCase();
     let ws=REF.th?THEMES.find(t=>t.id===REF.th).words:WORDS;
     if(q)ws=ws.filter(w=>w.a.toLowerCase().includes(q)||w.m.toLowerCase().includes(q)||w.r.toLowerCase().replace(/ʰ/g,'').includes(q.replace(/ʰ/g,'')));
-    $('#dlist').innerHTML=ws.length?`<p class="note">${ws.length} ${plural(ws.length,'слово','слова','слов')}${hasAudio?`, со звуком — ${ws.filter(w=>hasAudio(w.a)).length}`:''}</p><div class="dgrid">${ws.map(w=>`<div class="dcard"><div class="dtx"><span class="dw">${esc(w.a)}</span><span class="dr">«${esc(w.r)}»</span><span class="dm">${esc(w.m)}</span></div>${spk2(w.a)}</div>`).join('')}</div>`:`<p class="note">Ничего не нашлось. Попробуйте другое слово.</p>`};
+    $('#dlist').innerHTML=ws.length?`<p class="note">${ws.length} ${plural(ws.length,'слово','слова','слов')}${hasAudio?`, со звуком — ${ws.filter(w=>hasAudio(w.a)).length}`:''}</p><div class="dgrid">${ws.slice(0,FIRST).map(row).join('')}</div>`:`<p class="note">Ничего не нашлось. Попробуйте другое слово.</p>`;
+    const g=$('.dgrid');if(ws.length>FIRST)requestAnimationFrame(()=>setTimeout(()=>{if(g.isConnected)g.insertAdjacentHTML('beforeend',ws.slice(FIRST).map(row).join(''))}))};
   $('#dq').oninput=e=>{REF.q=e.target.value;draw()};
   document.querySelectorAll('.thchips button').forEach(b=>b.onclick=()=>{REF.th=b.dataset.th;renderRules()});
   draw();
