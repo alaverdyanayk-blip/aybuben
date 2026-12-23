@@ -324,14 +324,6 @@ button.ach:active{transform:translateY(2px)}
 /* Истории */
 .stx{display:flex;flex-direction:column;gap:14px}
 .tile2.story{margin-top:0}.tile2.story .mascot{width:58px;height:58px}
-.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.st-card{display:flex;align-items:center;gap:12px;text-align:left;font:inherit;color:inherit;background:var(--surface);border:0;border-radius:20px;padding:12px 14px 12px 10px;box-shadow:0 var(--edge) 0 var(--line);cursor:pointer}
-.st-card:active{transform:translateY(2px)}
-.st-art{flex:none;width:86px;height:86px;border-radius:18px;background:color-mix(in srgb,var(--brand,#9C1F35) 12%,var(--surface));display:grid;place-items:center}
-.st-art .mascot{width:80px;height:80px}.st-art.sm{width:52px;height:52px;border-radius:14px}.st-art.sm .mascot{width:48px;height:48px}
-.st-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.st-tx b{font-size:17px}.st-tx .hy{color:var(--muted);font-weight:600}
-.st-tx .d{font-size:12.5px;color:var(--muted)}.st-tx em{font-style:normal;font-size:12px;font-weight:700;color:var(--muted)}
-.st-pr{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}.st-pr i{display:block;height:100%;background:var(--good);border-radius:9px}
 .st-head{display:flex;align-items:center;gap:12px}.st-head>div{display:flex;flex-direction:column;flex:1;min-width:0}.st-head b{font-size:17px}.st-head .arm{color:var(--muted);font-weight:600}
 .st-n{font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
 .st-dots{display:flex;gap:5px}.st-dots i{flex:1;height:5px;border-radius:9px;background:var(--line)}.st-dots i.on{background:var(--good)}.st-dots i.cur{background:var(--accent)}
@@ -352,14 +344,6 @@ button.ach:active{transform:translateY(2px)}
 .st-steps button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
 .st-steps button[aria-disabled="true"]{opacity:.55}
 .st-msg{margin:-6px 0 0;text-align:center}
-.st-kinds{background:var(--sunk);padding:4px;border-radius:14px;width:fit-content}
-.st-kinds button{border:0;border-radius:11px;padding:7px 18px;background:transparent}
-.st-kinds button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
-.st-cover{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:14px;border-radius:24px;padding:18px 16px;color:#fff;background:linear-gradient(155deg,#5B2333 0%,#3A1822 60%,#24121A 100%);box-shadow:0 var(--edge) 0 #1A0C12}
-.st-cover::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg fill='none' stroke='white' stroke-width='2'%3E%3Cpath d='M17 3 31 17 17 31 3 17Z'/%3E%3Cpath d='M17 11 23 17 17 23 11 17Z'/%3E%3C/g%3E%3C/svg%3E");background-size:34px}
-.st-cov-art{flex:none;width:112px;height:112px;border-radius:22px;background:rgb(255 255 255/.08);display:grid;place-items:center}.st-cov-art .mascot{width:104px;height:104px}
-.st-cover .k{font-size:12.5px;font-weight:700;color:#F1C9A8}.st-cover h2{margin:2px 0 0;font-size:24px;line-height:1.15}
-.st-cover .hy{font-size:17px;font-weight:600;color:#F6DCE2}.st-cover p{margin:6px 0 0;font-size:14px;color:#F2E4E7}
 .st-about p{margin:0;font-size:16px;line-height:1.6}.st-about p+p{margin-top:10px}
 .st-time{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid color-mix(in srgb,var(--accent) 45%,var(--line));display:flex;flex-direction:column;gap:10px}
 .st-time li{position:relative;display:flex;flex-direction:column;gap:1px}
@@ -444,27 +428,20 @@ button.ach:active{transform:translateY(2px)}
 .w-start .w-test{background:rgb(255 255 255/.16);color:#fff;box-shadow:inset 0 0 0 2px rgb(255 255 255/.55)}
 .w-start small{font-size:13px;opacity:.85;line-height:1.35}
 /* Картинка истории-события (герб и т. п.) */
-.st-img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;background:#F1E4DE}
 /* Слова истории: кнопки звука — строкой под словом, чтобы длинное слово не выталкивало их за край */
 .st-words{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 .st-w{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "r" "m" "s";row-gap:2px;align-content:start}
 .st-w .arm{min-width:0;overflow-wrap:anywhere}
 .st-w .spk2{flex-direction:row;justify-content:flex-start;gap:8px;margin-top:6px}
 /* Шапка истории-события с гербом: светло-кремовая, в тон картинке */
-.st-cover.light{color:#2B1B1E;background:linear-gradient(155deg,#FBF4EF 0%,#F4E6DE 100%);box-shadow:0 var(--edge) 0 #E2CFC5}
-.st-cover.light::before{opacity:.35;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg fill='none' stroke='%23E6D3C9' stroke-width='2'%3E%3Cpath d='M17 3 31 17 17 31 3 17Z'/%3E%3Cpath d='M17 11 23 17 17 23 11 17Z'/%3E%3C/g%3E%3C/svg%3E")}
-.st-cover.light .k{color:#9C1F35}.st-cover.light .hy{color:#7A2A3A}.st-cover.light p{color:#5C474B}
-.st-cover.light .st-cov-art{background:#F1E4DE;box-shadow:0 0 0 1px #E2CFC5}
 /* Карта в истории */
 .st-map .sm-tabs{margin:2px 0 10px}
 .sm-svg{display:block;width:100%;height:auto;border-radius:14px;overflow:hidden;touch-action:manipulation}
-.sm-sea{fill:#CFE0EA}.sm-land{fill:#F6EFEA;stroke:#BCA79E;stroke-width:.6}
 .sm-area{fill:#9C1F35;fill-opacity:.32;stroke:#9C1F35;stroke-width:.8;stroke-opacity:.6}
 .sm-hatch{fill:url(#sm-h);stroke:#9C1F35;stroke-width:.6}.sm-hl{stroke:#9C1F35;stroke-width:1.4}
 .sm-line{fill:none;stroke:#9C1F35;stroke-width:2;stroke-linecap:round}
 .sm-dash{fill:none;stroke:#1D4E89;stroke-width:2;stroke-dasharray:5 3;stroke-linecap:round}
 .sm-c{fill:#1D4E89}.sm-cl{font:600 8px var(--f-body);fill:#1D4E89}
-.sm-seal{font:italic 600 9px var(--f-body);fill:#5E7F94}
 .sm-p{cursor:pointer;outline:none}.sm-hit{fill:transparent}
 .sm-dot{fill:#2B1B1E;stroke:#fff;stroke-width:1.2}
 .sm-l{font:700 8.5px var(--f-body);fill:#2B1B1E;paint-order:stroke;stroke:#F6EFEA;stroke-width:2.6px;stroke-linejoin:round}

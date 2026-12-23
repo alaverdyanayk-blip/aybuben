@@ -4,22 +4,19 @@
    Открыта всем с 16.12 (просьба Гайка): раньше была закрыта до конца алфавита. */
 const stRead=id=>Math.max(0,S.stR[id]|0);
 const stDone=id=>!!S.stQ[id];
-const ST_KINDS=[['person','Люди'],['event','События']];
 /* «Скоро»: у людей — [имя, имя по-армянски] (первая буква армянского имени идёт на каменную плитку) */
-const ST_SOON={person:[['Месроп Маштоц','Մեսրոպ Մաշտոց'],['Комитас','Կոմիտաս'],['Андраник Озанян','Անդրանիկ']],event:['Создание алфавита · 405','Аварайрская битва · 451','Сардарапатская битва · 1918']};
+const ST_SOON={person:[['Месроп Маштоц','Մեսրոպ Մաշտոց'],['Комитас','Կոմիտաս'],['Андраник Озанян','Անդրանիկ']]};
 const ST_STEPS=[['about','Рассказ'],['words','Слова'],['read','Читаем'],['quiz','Вопросы']];
-let STC={id:null,i:0,all:false,step:'about'},ST_KIND='person',ST_LANG='ru',ST_HYALL=false;
+let STC={id:null,i:0,all:false,step:'about'},ST_LANG='ru',ST_HYALL=false;
 const stNote=t=>{let e=$('#st-msg');if(!e){e=document.createElement('p');e.id='st-msg';e.className='note st-msg';e.setAttribute('role','status');$('.st-steps').after(e)}e.textContent=t};
 const stCos=st=>HISTC.find(x=>x.st===st.id)||{};
-/* Картинка истории: у событий — своя (img), у людей — Циро в костюме героя */
-const stArt=(s,mood,cls)=>s.img?`<img class="st-img" src="${s.img}" alt="${esc(s.alt||s.t)}" loading="lazy" decoding="async">`:mascot(mood,cls||'',stCos(s).id);
 function renderStories(sub){const ST=STORIES.find(x=>x.id===sub);
   if(!ST)return storyList();
   if(STC.id!==ST.id){STC={id:ST.id,i:Math.min(stRead(ST.id),ST.cards.length-1),all:false,step:stRead(ST.id)?'read':'about'};ST_MAPL=0;ST_MAPP=null}
   const n=ST.cards.length,step=STC.step;
   const body=step==='about'?stAbout(ST):step==='words'?stWords(ST):stRead_(ST);
-  $('#view').innerHTML=`<div class="stx">
-    <a class="ph-back" href="#stories">← Все истории</a>
+  $('#view').innerHTML=`<div class="stx pg">
+    ${stCover(ST,true)}
     <div class="seg st-steps" role="tablist" aria-label="Шаги истории">${ST_STEPS.map(([k,t],j)=>`<button role="tab" data-s="${k}" aria-selected="${k===step}" ${k==='quiz'&&stRead(ST.id)<n&&!stDone(ST.id)?'aria-disabled="true"':''}><b>${j+1}</b>${t}</button>`).join('')}</div>
     ${body}</div>`;
   document.querySelectorAll('.st-steps button').forEach(b=>b.onclick=()=>{const k=b.dataset.s;
@@ -31,40 +28,41 @@ function renderStories(sub){const ST=STORIES.find(x=>x.id===sub);
 /* Карточки «скоро» о людях: каменная плитка с первой буквой армянского имени */
 function stSoonP(){return `<div class="st-soonp">${ST_SOON.person.map(([t,hy])=>`<div class="st-sc"><span class="ini" aria-hidden="true">${esc([...hy][0])}</span><b>${esc(t)}</b><span class="arm">${esc(hy)}</span></div>`).join('')}</div>`}
 function stAsk(){return `<a class="st-ask" href="${CONTACT.url}" target="_blank" rel="noopener">${mascot('think','',null)}<span>Чью историю добавить дальше? Напишите автору, Циро передаст.</span></a>`}
-function storyList(){const kind=ST_KIND,list=STORIES.filter(s=>(s.kind||'person')===kind);
-  $('#view').innerHTML=`<div class="stx">
-    <div class="st-intro">${ciroSay('read',`<p><b>Истории.</b> Люди и события армянской истории. Сначала коротко по-русски, потом читаем по-армянски. Нажмите на предложение, и появится перевод.</p><p>Дочитайте историю и ответьте на вопросы. За истории о людях Циро получит костюм героя.</p>`)}</div>
-    <div class="seg st-kinds" role="group" aria-label="Что читать">${ST_KINDS.map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===kind}">${t}</button>`).join('')}</div>
-    ${list.length?`<div class="st-grid">${list.map(s=>{const n=s.cards.length,r=Math.min(stRead(s.id),n);return `<button class="st-card" data-st="${s.id}"><span class="st-art">${stArt(s,stDone(s.id)?'cheer':'happy')}</span><span class="st-tx"><b>${esc(s.t)}</b><span class="arm hy">${esc(s.hy)}</span><span class="d">${esc(s.years)} · ${esc(s.d)}</span><span class="st-pr"><i style="width:${Math.round(r/n*100)}%"></i></span><em>${stDone(s.id)?'Прочитано, костюм получен':r?`Прочитано ${r} из ${n}`:'Новая история'}</em></span></button>`}).join('')}</div>`:''}
-    ${kind==='person'?`<p class="st-soonh">Скоро в приложении</p>${stSoonP()}${stAsk()}`:(ST_SOON[kind]||[]).length?`<div class="box st-soon"><h3>Скоро</h3><div class="st-soon-l">${ST_SOON[kind].map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>${stAsk()}`:list.length?`<p class="note" style="text-align:center">Скоро будут новые истории.</p>`:''}
-  </div>`;
-  document.querySelectorAll('.st-kinds button').forEach(b=>b.onclick=()=>{ST_KIND=b.dataset.k;storyList()});
-  document.querySelectorAll('.st-card').forEach(b=>b.onclick=()=>{location.hash='stories/'+b.dataset.st})}
+/* Обложка истории: рисованный фон (cover в data/stories.js), у людей поверх стоит Циро в костюме героя.
+   pg — большая обложка на странице истории, без него — карточка в списке. */
+function stCover(s,pg){const n=s.cards.length,r=Math.min(stRead(s.id),n),done=stDone(s.id),wide=s.kind==='event';
+  const tx=`<span class="cv-tx"><b>${esc(s.t)}</b><span class="arm">${esc(s.hy)}</span><small>${pg?`${esc(s.years)}. ${esc(s.d)}`:esc(s.d)}</small></span>${wide?'':mascot(done?'cheer':'happy',pg?'m-idle':'',stCos(s).id)}`;
+  const st=`style="--img:url(${s.cover})${s.coverPos||''}"`;
+  return pg?`<section class="cv pg ${wide?'wide':''}" ${st}><a class="cv-back" href="#stories" aria-label="Все истории">←</a>${tx}</section>`
+   :`<button class="cv ${wide?'wide':''}" data-st="${s.id}" ${st}><span class="cv-n ${done?'done':''}">${done?'Прочитано':r?`${r} из ${n} карточек`:esc(s.years)}</span>${tx}</button>`}
+function storyList(){$('#view').innerHTML=`<div class="stx"><h1 class="st2h">Истории</h1><p class="st2p">Сначала по-русски, потом читаем по-армянски. За героя Циро получит его костюм.</p>
+   <div class="cvs">${STORIES.map(s=>stCover(s)).join('')}</div><h2 class="st2h" style="font-size:20px;margin-top:10px">Скоро</h2>${stSoonP()}${stAsk()}</div>`;
+  document.querySelectorAll('.cv').forEach(b=>b.onclick=()=>{location.hash='stories/'+b.dataset.st})}
 /* Шаг 1: рассказ по-русски — обложка, абзацы, лента дат */
 function stAbout(ST){const hy=ST_LANG==='hy';
-  return `<section class="st-cover${ST.img?' light':''}"><span class="st-cov-art">${stArt(ST,'happy','m-idle')}</span><div><span class="k">${ST.kind==='event'?'Событие':'Личность'} · ${esc(ST.years)}</span><h2>${esc(ST.t)}</h2><span class="arm hy">${esc(ST.hy)}</span><p>${esc(ST.d)}</p></div></section>
-   <div class="st-lang" role="group" aria-label="Язык рассказа"><button data-l="ru" aria-pressed="${!hy}">По-русски</button><button data-l="hy" aria-pressed="${hy}"><span class="arm">Հայերեն</span></button></div>
-   ${hy?stAboutHy(ST):`<section class="box st-about">${(ST.about||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</section>
+  return `<div class="st-lang" role="group" aria-label="Язык рассказа"><button data-l="ru" aria-pressed="${!hy}">По-русски</button><button data-l="hy" aria-pressed="${hy}"><span class="arm">Հայերեն</span></button></div>
+   ${hy?stAboutHy(ST):`<section class="box st-about">${(ST.about||[]).map((p,i)=>{const k=i?0:p.search(/\.\s/)+1;return `<p>${k?`<span class="ld">${esc(p.slice(0,k))}</span>`:''}${esc(p.slice(k).trim())}</p>`}).join('')}</section>
    ${ST.time?`<section class="box"><h3>Главные даты</h3><ol class="st-time">${ST.time.map(([y,t])=>`<li><b>${esc(y)}</b><span>${esc(t)}</span></li>`).join('')}</ol></section>`:''}`}
    ${!hy&&typeof STMAPS!=='undefined'&&STMAPS[ST.id]?stMap(STMAPS[ST.id]):''}
    <button class="btn st-next1" id="st-to" data-s="words">Дальше: слова истории</button>`}
 /* Интерактивная карта к истории: слои-периоды (кнопки) и города (нажатие — подпись). Данные: data/maps.js */
 let ST_MAPL=0,ST_MAPP=null;
-function stMap(m){const L=m.layers[ST_MAPL]||m.layers[0],P=ST_MAPP&&m.points.find(p=>p.id===ST_MAPP);
-  const lbl=p=>`<text class="sm-l" x="${p.a==='l'?p.xy[0]-5:p.xy[0]+5}" y="${p.xy[1]+(p.dy||0)}" text-anchor="${p.a==='l'?'end':'start'}">${esc(p.t)}</text>`;
-  return `<section class="box st-map"><h3>Карта</h3>
-   <div class="st-lang sm-tabs" role="group" aria-label="Период">${m.layers.map((l,i)=>`<button data-ml="${i}" aria-pressed="${l===L}">${esc(l.t)}</button>`).join('')}</div>
-   <svg class="sm-svg" viewBox="0 0 ${m.w} ${m.h}" role="img" aria-label="Карта: ${esc(L.t)}. ${esc(L.d)}">
+/* Рельеф — картинка img/stories/relief.webp в той же проекции, что и STMAPS; у каждого периода своё приближение */
+const MAPVB=['150 28 200 160','168 12 226 181','0 0 400 250'];
+function stMap(m){const L=m.layers[ST_MAPL]||m.layers[0],i=m.layers.indexOf(L),P=ST_MAPP&&m.points.find(p=>p.id===ST_MAPP),big=i===2;
+  const show=big?p=>['yerevan','kars','tbilisi','batumi'].includes(p.id):p=>p.id!=='tbilisi'&&p.id!=='batumi';
+  return `<section class="box st-map"><h3>Как менялась карта</h3>
+   <div class="st-lang sm-tabs" role="group" aria-label="Период">${m.layers.map((l,j)=>`<button data-ml="${j}" aria-pressed="${l===L}">${esc(l.t)}</button>`).join('')}</div>
+   <div class="sm-w"><svg class="sm-svg" viewBox="${MAPVB[i]}" role="img" aria-label="Карта: ${esc(L.t)}. ${esc(L.d)}">
     <defs><pattern id="sm-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" class="sm-hl"/></pattern></defs>
-    <rect class="sm-sea" width="${m.w}" height="${m.h}"/>
-    ${Object.values(m.base).map(d=>`<path class="sm-land" d="${d}"/>`).join('')}
+    <image href="img/stories/relief.webp" width="400" height="250" preserveAspectRatio="none"/>
     ${L.area?`<path class="sm-area" d="${L.area}"/>`:''}${L.hatch?`<path class="sm-hatch" d="${L.hatch}"/>`:''}${L.line?`<path class="sm-line" d="${L.line}"/>`:''}${L.dash?`<path class="sm-dash" d="${L.dash}"/>`:''}
-    ${(L.cities||[]).map(c=>`<circle class="sm-c" cx="${c.xy[0]}" cy="${c.xy[1]}" r="2"/><text class="sm-cl" x="${c.xy[0]+4}" y="${c.xy[1]+3}">${esc(c.t)}</text>`).join('')}
-    <text class="sm-seal" x="${m.seaXY[0]}" y="${m.seaXY[1]}">${esc(m.sea)}</text>
-    ${m.points.map(p=>`<g class="sm-p${p.id===ST_MAPP?' on':''}" data-mp="${p.id}" role="button" tabindex="0" aria-label="${esc(p.t)}${p.now?' ('+esc(p.now)+')':''}: ${esc(p.d)}"><circle cx="${p.xy[0]}" cy="${p.xy[1]}" r="9" class="sm-hit"/><circle cx="${p.xy[0]}" cy="${p.xy[1]}" r="3.2" class="sm-dot"/>${lbl(p)}</g>`).join('')}
-   </svg>
+    <text class="sm-lk" x="320" y="${big?91:97}" text-anchor="middle" style="font-size:${big?9:6.5}px">Севан</text>${big?'<text class="sm-lk" x="60" y="26" style="font-size:12px">Чёрное море</text>':''}
+    ${(L.cities||[]).map(c=>`<circle class="sm-c" cx="${c.xy[0]}" cy="${c.xy[1]}" r="2.6"/><text class="sm-cl" style="font-size:11.5px" x="${c.xy[0]+5}" y="${c.xy[1]+4}">${esc(c.t)}</text>`).join('')}
+    ${m.points.filter(show).map(p=>`<g class="sm-p${p.id===ST_MAPP?' on':''}" data-mp="${p.id}" role="button" tabindex="0" aria-label="${esc(p.t)}: ${esc(p.d)}"><circle cx="${p.xy[0]}" cy="${p.xy[1]}" r="11" class="sm-hit"/><circle cx="${p.xy[0]}" cy="${p.xy[1]}" r="${big?3.4:2.5}" class="sm-dot"/><text class="sm-l" style="font-size:${big?11.5:7.2}px" x="${p.a==='l'?p.xy[0]-5:p.xy[0]+5}" y="${p.xy[1]+(p.dy||0)}" text-anchor="${p.a==='l'?'end':'start'}">${esc(p.t)}</text></g>`).join('')}
+   </svg></div>
    <p class="sm-cap" aria-live="polite">${P?`<b>${esc(P.t)}</b>${P.now?` <span>(${esc(P.now)})</span>`:''}. ${esc(P.d)}`:esc(L.d)}</p>
-   <p class="note sm-note">${esc(m.note)} Нажмите на город, и появится подпись.</p></section>`}
+   <p class="note sm-note">Нажмите на город. ${esc(m.note)}</p><p class="sm-src">Рельеф: Mapzen Terrain Tiles (AWS Open Data, USGS SRTM), Natural Earth</p></section>`}
 /* Рассказ целиком по-армянски: тот же текст, что в карточках, сплошным чтением; перевод — по нажатию на предложение */
 function stAboutHy(ST){return `<section class="box st-hytext">
    <p class="note" style="margin:0">Нажмите на предложение, и появится перевод.</p>

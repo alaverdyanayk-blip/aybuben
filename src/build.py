@@ -18,7 +18,7 @@ import hashlib, json, os
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = os.path.join(root, 'src')
 
-CSS = ['base', 'learn', 'lesson', 'reference', 'profile', 'home', 'games', 'polish', 'phrases', 'touch', 'tuf', 'newyear']
+CSS = ['base', 'learn', 'lesson', 'reference', 'profile', 'home', 'games', 'polish', 'phrases', 'touch', 'tuf', 'stories', 'newyear']
 JS = [
     'js/utils',
     # контент

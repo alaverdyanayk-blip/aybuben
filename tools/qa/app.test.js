@@ -133,19 +133,19 @@ test('новые слова: сначала «как читается», зна�
   return [...new Set(out)].slice(0,12)});
 test('истории: открыты всем; карточки и перевод по нажатию; вопросы дают костюм; данные в порядке',async()=>{const out=[],e=(c,w)=>{if(!c)out.push(w)};
   /* с 16.12 истории открыты всем, даже новичку */
-  __fresh();location.hash='stories';route();e(document.querySelector('.st-card[data-st="nzhdeh"]')&&!/Истории откроются/.test($('#view').textContent),'новичку истории закрыты');
-  for(const st of STORIES){if(st.kind==='event'){e(st.img&&!HISTC.some(c=>c.st===st.id),st.id+': у события должна быть картинка и не должно быть костюма')}else e(HISTC.some(c=>c.st===st.id),st.id+': нет костюма');e(st.quiz.every(q=>!q.w.includes(q.a)&&new Set([q.a,...q.w]).size===4),st.id+': варианты в вопросах');
+  __fresh();location.hash='stories';route();e(document.querySelector('.cv[data-st="nzhdeh"]')&&!/Истории откроются/.test($('#view').textContent),'новичку истории закрыты');
+  for(const st of STORIES){if(st.kind==='event'){e(!HISTC.some(c=>c.st===st.id),st.id+': у события не должно быть костюма')}else e(HISTC.some(c=>c.st===st.id),st.id+': нет костюма');e(st.quiz.every(q=>!q.w.includes(q.a)&&new Set([q.a,...q.w]).size===4),st.id+': варианты в вопросах');
     st.cards.forEach((c,i)=>{e(c.s.length>=2,st.id+' '+i+': мало предложений');c.s.forEach(x=>{e(/[\u0531-\u0587]/.test(x[0])&&/[а-яё]/i.test(x[1]),st.id+' '+i+': пара предложение/перевод');e(/։$/.test(x[0]),st.id+' '+i+': нет армянской точки: '+x[0])})})}
-  __fresh({done:Object.fromEntries(LESSONS.filter(l=>UNITS[l.unit].alpha).map(l=>[l.id,1]))});e(document.querySelector('.tabs [data-view="stories"]'),'нет вкладки «Истории»');location.hash='stories';route();e(document.querySelector('.st-card[data-st="nzhdeh"]'),'нет карточки истории');
-  document.querySelector('.st-kinds [data-k="event"]').click();e(/Скоро/.test($('#view').textContent),'события: нет «Скоро»');ST_KIND='person';
-  location.hash='stories/nzhdeh';STC={id:null};route();e(/Главные даты/.test($('#view').textContent)&&document.querySelector('.st-cover'),'нет рассказа');
+  __fresh({done:Object.fromEntries(LESSONS.filter(l=>UNITS[l.unit].alpha).map(l=>[l.id,1]))});e(document.querySelector('.tabs [data-view="stories"]'),'нет вкладки «Истории»');location.hash='stories';route();e(document.querySelector('.cv[data-st="nzhdeh"]'),'нет карточки истории');
+  e(STORIES.every(x=>x.cover&&document.querySelector(`.cv[data-st="${x.id}"]`)),'не у всех историй есть обложка');e(/Скоро/.test($('#view').textContent),'нет «Скоро»');
+  location.hash='stories/nzhdeh';STC={id:null};route();e(/Главные даты/.test($('#view').textContent)&&document.querySelector('.cv.pg'),'нет рассказа');
   e(!/Источники/.test($('#view').textContent),'источники видны');
   document.querySelector('.st-lang [data-l="hy"]').click();{const hs=document.querySelectorAll('.st-hs');e(hs.length===STORIES[0].cards.reduce((k,c)=>k+c.s.length,0),'рассказ по-армянски: '+hs.length);hs[0].click();e(hs[0].classList.contains('open')||document.querySelector('.st-hs.open'),'перевод в армянском рассказе');}
-  {const ev=STORIES.find(x=>x.kind==='event');e(ev,'нет ни одной истории-события');location.hash='stories';ST_KIND='event';route();e(document.querySelector(`.st-card[data-st="${ev.id}"]`),'событие не видно во вкладке «События»');e(!/Первая Республика · 1918/.test($('#view').textContent),'республика всё ещё в «скоро»');location.hash='stories/'+STORIES[0].id;STC={id:null};route()}
+  {const ev=STORIES.find(x=>x.kind==='event');e(ev,'нет ни одной истории-события');location.hash='stories';route();e(document.querySelector(`.cv[data-st="${ev.id}"]`),'событие не видно в списке');e(!/Первая Республика · 1918/.test($('#view').textContent),'республика всё ещё в «скоро»');location.hash='stories/'+STORIES[0].id;STC={id:null};route()}
   /* карты к историям: слои переключаются, подпись города по нажатию */
-  {const LG=ST_LANG;ST_LANG='ru';for(const id of Object.keys(STMAPS)){e(STORIES.some(x=>x.id===id),'карта без истории: '+id);location.hash='stories/'+id;STC={id:null};ST_MAPL=0;ST_MAPP=null;route();const m=STMAPS[id];e(document.querySelector('.st-map .sm-land'),id+': нет карты');
+  {const LG=ST_LANG;ST_LANG='ru';for(const id of Object.keys(STMAPS)){e(STORIES.some(x=>x.id===id),'карта без истории: '+id);location.hash='stories/'+id;STC={id:null};ST_MAPL=0;ST_MAPP=null;route();const m=STMAPS[id];e(document.querySelector('.st-map .sm-svg image'),id+': нет карты');
     m.layers.forEach((L,k)=>{document.querySelectorAll('[data-ml]')[k].click();e($('.sm-cap').textContent===L.d,id+': слой «'+L.t+'»')});
-    m.points.forEach(P=>{document.querySelector(`[data-mp="${P.id}"]`).dispatchEvent(new MouseEvent('click',{bubbles:true}));e($('.sm-cap').textContent.includes(P.d),id+': подпись «'+P.t+'»')});ST_MAPL=0;ST_MAPP=null}ST_LANG=LG}
+    m.points.forEach(P=>{const q=()=>document.querySelector(`[data-mp="${P.id}"]`);for(let k=0;k<m.layers.length&&!q();k++)document.querySelectorAll('[data-ml]')[k].click();e(q(),id+': города нет ни на одной карте: '+P.t);if(!q())return;q().dispatchEvent(new MouseEvent('click',{bubbles:true}));e($('.sm-cap').textContent.includes(P.d),id+': подпись «'+P.t+'»')});ST_MAPL=0;ST_MAPP=null}ST_LANG=LG}
   location.hash='stories/'+STORIES[0].id;STC={id:null};route();
   document.querySelector('.st-lang [data-l="ru"]').click();e(/Главные даты/.test($('#view').textContent),'не вернулся русский рассказ');
   document.querySelector('.st-steps [data-s="quiz"]').click();e(!LS&&/дочитаете/.test($('#view').textContent),'вопросы открылись до чтения');
@@ -172,7 +172,7 @@ test('задания дня: урок, слова на слух, игра; су�
   location.hash='profile';route();e(document.querySelector('.pf-head'),'нет шапки профиля');e(!document.querySelector('#view .wr-item'),'гардероб остался на странице');$('#pf-go-wr').click();const wi=document.querySelector('.sheet .wr-item[data-o="glasses"]');e(wi,'гардероб не открылся в шторке');
   if(wi){S.xp=Math.max(S.xp,150);document.querySelectorAll('.sheet [data-close]').forEach(x=>x.click());route();$('#pf-go-wr').click();document.querySelector('.sheet .wr-item[data-o="glasses"]').click();e(S.outfit==='glasses'&&document.querySelector('.sheet .wr-item[data-o="glasses"]').classList.contains('on'),'костюм из шторки не надевается')}
   document.querySelectorAll('[data-close]').forEach(x=>x.click());
-  __fresh({xp:50,done:{ab1a:1}});ST_KIND='person';STC={id:null};location.hash='stories';route();e(document.querySelectorAll('.st-card').length>=1&&!/Истории откроются/.test($('#view').textContent),'нет списка историй');
+  __fresh({xp:50,done:{ab1a:1}});STC={id:null};location.hash='stories';route();e(document.querySelectorAll('.cv').length>=1&&!/Истории откроются/.test($('#view').textContent),'нет списка историй');
   location.hash='alphabet';route();e(document.querySelectorAll('.abc-map .at').length===LETTERS.length,'на карте не 39 букв');document.querySelector('.abc-map .at').click();e(document.querySelector('.sheet #cv-tr'),'буква на карте не открывается');document.querySelector('[data-close]').click();
   location.hash='learn';return out});
 test('испорченные сохранения не ломают приложение (300 вариантов)',async()=>{const fails={};const junk=[null,undefined,0,-1,NaN,1e12,'x','',[],{},[1,2],{a:1},true,'<b>'];const rj=()=>junk[Math.random()*junk.length|0];
@@ -244,7 +244,7 @@ test('разбор Дизайнера 29.11: шапка новичка, меню
     e(/^осталось \d+$|^последнее$/.test($('#lcount').textContent),'нет счётчика «осталось N»: '+$('#lcount').textContent);}
     const nx=$('#nxt');if(nx){next();continue}if(c.type==='choice'){selectOpt(LS.opts.indexOf(c.correct));check();next()}else next()}
   closeLesson();e(saw,'не встретилось ни одного вопроса с выбором');
-  __fresh({done:Object.fromEntries(LESSONS.filter(l=>UNITS[l.unit].alpha).map(l=>[l.id,1]))});ST_KIND='person';location.hash='stories';STC={id:null};route();
+  __fresh({done:Object.fromEntries(LESSONS.filter(l=>UNITS[l.unit].alpha).map(l=>[l.id,1]))});location.hash='stories';STC={id:null};route();
   e(document.querySelectorAll('.st-sc .ini').length===ST_SOON.person.length&&!document.querySelector('.st-q'),'«скоро» не плитками');
   ST_SOON.person.forEach(([t,hy])=>e(/[Ա-Ֆ]/.test(hy[0]),'нет армянского имени: '+t));
   return out});
