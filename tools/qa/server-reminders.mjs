@@ -84,6 +84,13 @@ ok(W.statsPage(G).includes('Напоминания за 30 дней'),'стра�
  ok(new Set(seen).size===W.MSG.joke.length&&W.MSG.joke.length===25,'25 шуток подряд без повторов: '+new Set(seen).size);
  ok(Object.values(W.MSG).flat().every(m=>m[2].length<=200&&fs.existsSync(new URL('../../ciro/'+m[1]+'.jpg',import.meta.url))),'все тексты короткие, картинки существуют');
  const ids=Object.values(W.MSG).flat().map(m=>m[0]);ok(new Set(ids).size===ids.length,'метки текстов не повторяются')}
+// много людей в один час: порциями по 40, за час получают все и по одному разу
+{const db2=db,env2={...env,BOT_TOKEN:'T'};db2.exec('DELETE FROM notify');
+ for(let i=0;i<100;i++)db2.prepare("INSERT INTO notify(uid,chat_id,enabled,auto_hour,last_day) VALUES(?,?,1,19,?)").run('u'+i,1000+i,D(-1));
+ const n0=calls.length,runs=[];for(let i=0;i<4;i++)runs.push((await W.runReminders(env2,now+i*9e5)).sent);
+ ok(runs.join()==='40,40,20,0'&&new Set(calls.slice(n0).map(c=>c.chat_id)).size===100,'100 человек в один час: порции '+runs.join(', '));
+ const f=globalThis.fetch;globalThis.fetch=async(u,o)=>{if(String(u).includes('news.json'))return f(u,o);throw new Error('сеть')};
+ db2.exec("UPDATE notify SET last_sent=NULL");ok((await W.runReminders(env2,now)).sent===0&&db2.prepare('SELECT COUNT(*) n FROM notify WHERE last_sent IS NULL AND enabled=1').get().n===100,'сбой сети: никто не отключён и не помечен');globalThis.fetch=f}
 // новость с кнопкой-ссылкой на канал
 {const nw=[{id:'ch1',text:'Канал!',mood:'wow',url:'https://t.me/aybubenciro',btn:'Подписаться на канал'}];
  const q=W.plan({...base,first:D(-10),last_day:D(-1)},now,nw);ok(q&&q.type==='news'&&q.link&&q.link.url==='https://t.me/aybubenciro'&&q.link.text==='Подписаться на канал','новость с кнопкой канала');

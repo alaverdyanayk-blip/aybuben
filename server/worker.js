@@ -359,16 +359,20 @@ function plan(row, now, news = []) {
     .replace('{n}', plural(row.streak || 0, 'день', 'дня', 'дней')).replace('{g}', plural(Math.min(gap, 30), 'день', 'дня', 'дней'));
   return { type, id: pick[0], mood: pick[1], text, day, ignoredNow, used: [pick[0], ...used.filter(x => x !== pick[0])].slice(0, 60).join(',') };
 }
+/** Сколько сообщений шлём за один запуск: у Cloudflare лимит 50 обращений наружу, запас — на новости и вебхук. Остальные получат в следующий запуск того же часа. */
+const SEND_MAX = 40;
 async function runReminders(env, now = Date.now()) {
   if (!env.BOT_TOKEN) return { sent: 0 };
   await ensureSchema(env.DB);
   const rows = (await env.DB.prepare('SELECT * FROM notify WHERE enabled=1 AND chat_id IS NOT NULL').all()).results;
   let news = []; // новости лежат в news.json на сайте: добавили запись и выкатили — бот разошлёт её сам
   try { const r = await fetch(appUrl(env) + 'news.json?t=' + Math.floor(now / 6e5), { cf: { cacheTtl: 300 } }); if (r.ok) { const j = await r.json(); if (Array.isArray(j)) news = j; } } catch (e) { }
-  let sent = 0;
+  let sent = 0, tries = 0;
   for (const row of rows) {
     const p = plan(row, now, news); if (!p) continue;
-    const r = await tg(env, 'sendPhoto', { chat_id: row.chat_id, photo: art(env, p.mood), caption: p.text, reply_markup: p.type === 'news' ? { inline_keyboard: [...(p.link ? [[p.link]] : []), [{ text: 'Открыть Айбубен', web_app: { url: appUrl(env) } }], [{ text: 'Не напоминать', callback_data: 'off' }]] } : KB(env, p.type) });
+    if (tries++ >= SEND_MAX) break;
+    const r = await tg(env, 'sendPhoto', { chat_id: row.chat_id, photo: art(env, p.mood), caption: p.text, reply_markup: p.type === 'news' ? { inline_keyboard: [...(p.link ? [[p.link]] : []), [{ text: 'Открыть Айбубен', web_app: { url: appUrl(env) } }], [{ text: 'Не напоминать', callback_data: 'off' }]] } : KB(env, p.type) }).catch(() => ({ ok: false }));   // сеть подвела — попробуем в следующий запуск
+    if (r.error_code === 429) break;                                       // Телеграм просит подождать
     if (r.ok) {
       sent++; await env.DB.prepare('UPDATE notify SET last_sent=?, ignored=?, used=?, news=COALESCE(?,news) WHERE uid=?').bind(p.day, p.ignoredNow, p.used, p.news || null, row.uid).run();
       try { await env.DB.prepare('INSERT INTO sent(ts,day,uid,type) VALUES(?,?,?,?)').bind(now, today(now), row.uid, p.type).run(); } catch (e) { } // журнал для статистики
