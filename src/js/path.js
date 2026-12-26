@@ -33,7 +33,7 @@ function renderLearn(){
     ${curL?`<div class="hc-next"><span class="hc-tile ${curL.g.length>2?'w':''}" aria-hidden="true">${esc(curL.g)}</span><span><small>${sv?`Урок начат · осталось ${svLeft}`:'Следующий урок'}</small><b>${esc(curL.t)}</b></span></div>`:''}
     <button class="btn cta" id="cta" aria-label="${esc(ctaLabel)}">${curIdx<0?'Тренировка':'Продолжить урок'}</button>
     <div class="goal"><div class="bar ${pct>=100?'good':''}" role="img" aria-label="Цель дня: ${dl} из ${gl} ${plural(gl,'урока','уроков','уроков')}"><i style="width:${pct}%"></i></div><b>Цель дня ${dl} из ${gl}</b></div></section>`;
-  let html=`<div class="home">${whatsNew()}${heroHtml}${fresh?'':`
+  let html=`<div class="home">${whatsNew()}${heroHtml}${xmCard()}${fresh?'':`
    <div class="quick">
     ${wod?`<div class="qc wod" id="wod" role="button" tabindex="0" aria-label="Слово дня: послушать"><span class="qtx"><span class="lbl">Слово дня</span><span class="w arm ${wl>8?'xs':wl>5?'sm':''}">${esc(wod.a)}</span><span class="m">«${esc(wod.r)}» — ${esc(wod.m)}</span></span><span class="spk" data-say="${esc(wod.a)}" aria-hidden="true">${SPK_SVG}</span></div>`:`<div class="qc"><span class="lbl">Слово дня</span><span class="w">скоро</span><span class="m">появится после первых букв</span></div>`}
     ${S.xp?dqMini():''}
@@ -64,7 +64,7 @@ function renderLearn(){
   $('#cta').onclick=()=>{if(curIdx<0)return startPractice();if(hearts()>0||freeL(LESSONS[curIdx]))startLesson(LESSONS[curIdx],false);else lessonSheet(curIdx)};
   const pr=$('#prac');if(pr)pr.onclick=startPractice;
   const wd=$('#wod');if(wd){wd.onclick=()=>say(wod.a);wd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();say(wod.a)}}}
-  wireNews();
+  wireNews();wireXm();
   {const ah=$('#ahead');if(ah)ah.onclick=()=>{AHEAD=true;const y=window.scrollY;renderLearn();window.scrollTo(0,y)}}
   document.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>{EXPANDED.add(+b.dataset.exp);const y=window.scrollY;renderLearn();window.scrollTo(0,y)});
   document.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{EXPANDED.delete(+b.dataset.col);const y=window.scrollY;renderLearn();window.scrollTo(0,y)});

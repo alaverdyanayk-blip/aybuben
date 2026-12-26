@@ -18,7 +18,7 @@ import hashlib, json, os
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = os.path.join(root, 'src')
 
-CSS = ['base', 'learn', 'lesson', 'reference', 'profile', 'home', 'games', 'polish', 'phrases', 'touch', 'tuf', 'stories', 'newyear']
+CSS = ['base', 'learn', 'lesson', 'reference', 'profile', 'home', 'games', 'polish', 'phrases', 'touch', 'tuf', 'stories', 'newyear', 'christmas']
 JS = [
     'js/utils',
     # контент
@@ -28,7 +28,7 @@ JS = [
     'js/icons', 'js/ciro', 'js/newyear', 'js/alphabet','js/trace', 'js/exercises',
     'data/course',  # курс собирается из генераторов упражнений, поэтому идёт после них
     'js/state', 'js/sound', 'js/phrases', 'js/memory', 'js/app', 'js/path', 'js/lesson', 'js/games',
-    'js/reference', 'js/profile', 'js/growth', 'js/share', 'js/placement', 'js/stories', 'js/daily',
+    'js/reference', 'js/profile', 'js/growth', 'js/share', 'js/placement', 'js/stories', 'js/christmas', 'js/daily',
     'js/main',
 ]
 

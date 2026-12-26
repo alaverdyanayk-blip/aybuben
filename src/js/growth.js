@@ -13,11 +13,11 @@ function friendSheet(c){const s=sheet(`<div class="end" style="padding:0">${masc
 function inviteLink(){return `https://t.me/${BOT}?startapp=r${S.refCode}`}
 const INV_TEXT='Учу читать по-армянски с абрикосом Циро. Присоединяйся — тебе сразу костюм для Циро!';
 /* Без кода (нет связи с сервером) зовём просто в бота — друг не засчитается, но ссылка рабочая. */
-function invite(btn){const go=()=>{
+function invite(btn,text=INV_TEXT){const go=()=>{
    const link=S.refCode?inviteLink():`https://t.me/${BOT}`;
-   if(TGW&&TGW.openTelegramLink)TGW.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(INV_TEXT));
-   else if(navigator.share)navigator.share({text:INV_TEXT,url:link}).catch(()=>{});
-   else{try{navigator.clipboard.writeText(INV_TEXT+' '+link).then(()=>{if(btn)btn.textContent='Ссылка скопирована'}).catch(()=>{})}catch(e){}}};
+   if(TGW&&TGW.openTelegramLink)TGW.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(text));
+   else if(navigator.share)navigator.share({text,url:link}).catch(()=>{});
+   else{try{navigator.clipboard.writeText(text+' '+link).then(()=>{if(btn)btn.textContent='Ссылка скопирована'}).catch(()=>{})}catch(e){}}};
   S.refCode?go():refMe().then(go)}
 function nextTier(){return REFC.find(c=>c.n>(S.friends||0))}
 function inviteBox(){const f=S.friends||0,nt=nextTier();
@@ -94,6 +94,7 @@ function syncU(now,explicit){if(!TGW)return;if(explicit){syncX=true;NT_EDIT=Date
   /* Кнопка под напоминанием открывает приложение с меткой ?r=<тип>: считаем, кто пришёл по ней, и сразу начинаем урок */
   let rem='';try{rem=new URLSearchParams(location.search).get('r')||''}catch(e){}
   if(!/^[a-z0-9]{1,12}$/.test(rem))rem='';
+  if(sp==='xmas')setTimeout(()=>{if(xmOn()&&!LS)startXm()},400);
   if(location.hash==='#go'||sp==='go'||rem){try{const q=new URLSearchParams(location.search);q.delete('r');const qs=q.toString();history.replaceState(null,'',location.pathname+(qs?'?'+qs:''))}catch(e){}
     setTimeout(()=>{if(rem)track('remind',rem);if(LS)return;const i=LESSONS.findIndex((l,i)=>unlocked(i)&&!S.done[l.id]);if(i<0)startPractice();else if(hearts()>0||freeL(LESSONS[i]))startLesson(LESSONS[i],false)},400)}
 })();

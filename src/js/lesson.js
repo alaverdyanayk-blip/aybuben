@@ -46,9 +46,10 @@ function closeLesson(){stopTrace();const el=$('#lesson');el&&el.remove();if(!$('
 function hudLesson(){$('#lprog').style.width=(LS.total?LS.done/LS.total*100:0)+'%';$('#lcount').textContent=LS.total?(LS.done>=LS.total?(LS.queue.length?'последнее':''):`осталось ${LS.total-LS.done}`):'';const hb=$('#lhearts');hb.hidden=!LS.practice&&freeL(LS.lesson);hb.innerHTML=LS.practice?`${IC.heart}∞`:`${IC.heart}${S.hearts}`}
 function next(){
   hudLesson();
-  if(!LS.queue.length){if(LESSONS.includes(LS.lesson))lsClear();return LS.lesson.place?finishPlacement():LS.lesson.story?finishStory():finishLesson()}
+  if(!LS.queue.length){if(LESSONS.includes(LS.lesson))lsClear();return LS.lesson.fin?LS.lesson.fin():LS.lesson.place?finishPlacement():LS.lesson.story?finishStory():finishLesson()}
   if(!noHearts()&&S.hearts<=0)return failLesson();
   stopTrace();const ex=LS.queue.shift();LS.cur=ex;LS.state='answer';LS.sel=null;if(ex.type==='letter'&&ex.l)LS.lastL=ex.l.U;lsSave();
+  if(ex.seen)ex.seen();
   const box=$('#ex');box.innerHTML='';$('#lfoot').className='l-foot';
   box.innerHTML=`<div class="combo">${LS.combo>=3?`<span class="chipf">${IC.flame}${LS.combo} подряд</span>`:''}</div>`;
   if(ex.type==='teach')renderTeach(ex,box);
@@ -71,7 +72,7 @@ function renderTrace(ex,box){box.insertAdjacentHTML('beforeend',`<h2>Напиш�
   foot(`<button class="link" id="tr-skip">Пропустить</button><button class="btn" id="nxt" disabled>Дальше</button>`);LS.state='info';
   $('#nxt').onclick=()=>next();$('#tr-skip').onclick=()=>next();
   LS.tr=tracer($('#tr-box'),ex.key,{onDone:m=>{$('#nxt').disabled=false;$('#tr-skip').hidden=true;if(!m)sGood();$('#nxt').focus()}})}
-function renderTeach(ex,box){box.insertAdjacentHTML('beforeend',`<h2>${esc(ex.title)}</h2><div class="ciro-say stack">${mascot('happy','m-idle',ex.outfit)}<div class="bubble teach">${ex.html}</div></div>`);footNext('Понятно')}
+function renderTeach(ex,box){box.insertAdjacentHTML('beforeend',`<h2>${esc(ex.title)}</h2><div class="ciro-say stack">${mascot('happy','m-idle',ex.outfit)}<div class="bubble teach">${ex.html}</div></div>`);footNext('Понятно');if(ex.say)autoSay(ex.say,250)}
 function exWord(l,ex){const a=ex?ex.a:l.w,m=ex?ex.m:l.m,w=ex||WORDS.find(x=>x.a===l.w);
   return `<div class="ex-word"><span class="lbl">Пример</span><div class="ew-top"><span class="w">${hl(a,l.k)}</span>${spk2(a)}</div><div class="ew-mean"><b>${esc(m)}</b>${w?`<span>звучит «${esc(w.r)}»</span>`:''}</div>${bd(a,l.k)}</div>`}
 /* Экран новой буквы «Циро знакомит» (макет Дизайнера 13.12, вариант А): Циро с пузырём, буква на каменной плитке,
@@ -145,6 +146,7 @@ function check(){
     document.querySelectorAll('#ex .opt').forEach((b,j)=>{b.disabled=true;if(LS.opts[j]===ex.correct)b.classList.add('good');else if(j===LS.sel)b.classList.add('bad')})}
   else if(ex.type==='build'){if(!LS.built.length)return;const got=LS.built.map(i=>ex.tiles[i]).join('|');ok=ex.answers.some(a=>a.join('|')===got)}
   LS.state='checked';
+  if(ok&&ex.right)ex.right();
   if(ex.item)memUpdate(ex.item,ok);
   if(ok&&ex.listen)dqAdd('h');if(!ok&&ex.item)LS.wrong.add(ex.item);
   if(LS.lesson.place){placeAnswer(ex,ok);ok?LS.combo++:(LS.combo=0)}

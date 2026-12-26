@@ -104,6 +104,27 @@ test('айфон: двойное касание «Проверить» не пр
   await p.waitForTimeout(400);await p.touchscreen.tap(x,y);if(!(await p.waitForFunction(()=>LS.state!=='checked',null,{timeout:2000}).then(()=>1,()=>0)))out.push('«Дальше» не срабатывает и после паузы');
   await ctx.close();return out.concat(errs)});
 
+/* Рождественское поздравление (временное, js/christmas.js): день подставляем, чтобы тест не зависел от календаря */
+const xmDay=async(p,day)=>{await p.clock.setFixedTime(new Date(day+'T12:00:00'));await p.evaluate(()=>route())};
+test('рождественское поздравление: карточка, задание, отправка без ссылки на бота, события',async b=>{const out=[],p=await page(b);
+  await xmDay(p,'2027-01-05');if(!await p.$('#xm'))return ['карточки нет'];await p.click('#xm');
+  if(await p.evaluate(()=>LS.cur.type)!=='teach')out.push('первым не прослушивание');
+  if(ev(p,'story').some(c=>c[1].p==='xmas-read'))out.push('«прочитали» засчитано до чтения');
+  const h=await p.evaluate(()=>S.hearts);await p.evaluate(()=>{document.getElementById('nxt').click();selectOpt(LS.opts.findIndex(o=>o!==LS.cur.correct));check();document.getElementById('nxt').click()});
+  if(await p.evaluate(()=>S.hearts)!==h)out.push('ошибка отняла сердце');
+  const st=await p.evaluate(()=>__solveAll());if(st!=='end')out.push('не дошёл до конца: '+st);
+  if(ev(p,'story').some(c=>c[1].p==='xmas-ok'))out.push('«с первого раза» после ошибки');
+  await p.click('#xm-send');const l=(await p.evaluate(()=>__tg)).filter(x=>x[0]==='link').pop();
+  const u=l&&decodeURIComponent(l[1]);if(!u||!u.includes('Շնորհավոր Սուրբ Ծնունդ'))out.push('не то отправлено: '+u);if(u&&u.includes('aybuben'))out.push('в личном поздравлении ссылка на бота');
+  await p.click('#xm-inv');const i=decodeURIComponent((await p.evaluate(()=>__tg)).filter(x=>x[0]==='link').pop()[1]);if(!i.includes('startapp=rabc123def'))out.push('в приглашении нет кода: '+i);
+  const got=[...ev(p,'story'),...ev(p,'share')].map(c=>c[1].p).join();if(got!=='xmas-open,xmas-read,xmas-done,xmas-send,xmas-inv')out.push('события: '+got);
+  await p.evaluate(()=>document.getElementById('nxt').click());if(await p.evaluate(()=>LS&&LS.lesson.id)!=='ab1a')out.push('новичок не попал в первый урок');
+  return out.concat(p.errs)});
+test('рождественское поздравление: ссылка startapp=xmas открывает сразу, после праздника всё исчезает',async b=>{const out=[],p=await page(b);
+  for(const [d,on] of [['2026-12-25',0],['2026-12-26',1],['2027-01-07',1],['2027-01-08',0]]){await xmDay(p,d);if(!!await p.$('#xm')!==!!on)out.push(d+': карточка '+(on?'не видна':'видна'))}
+  const q=await page(b,{sp:'xmas'});const r=await q.evaluate(()=>[xmOn(),LS&&LS.lesson.id]);if(r[0]&&r[1]!=='xmas27')out.push('по ссылке не открылось');if(!r[0]&&r[1])out.push('после праздника открылось: '+r[1]);
+  return out.concat(p.errs,q.errs)});
+
 (async()=>{const b=await chromium.launch();let pass=0,fail=0;const t0=Date.now();
   for(const t of T){let res;try{res=await t.fn(b)}catch(e){res=['тест упал: '+e.message.split('\n')[0]]}const ok=!res.length;ok?pass++:fail++;
     console.log((ok?'✓ ':'✗ ')+t.name+(ok?'':'\n    '+res.slice(0,6).join('\n    ')))}

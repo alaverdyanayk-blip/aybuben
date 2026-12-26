@@ -390,7 +390,7 @@ async function authed(req, env) { const c = cookie(req, 'ays'); return !!(c && e
 async function gather(env) {
   await ensureSchema(env.DB);
   const t = today(), d7 = dayShift(t, -6), d30 = dayShift(t, -29), q = (s, ...b) => env.DB.prepare(s).bind(...b);
-  const [k1, k2, k3, k4, k5, k6, daily, newDaily, lessonsDaily, funnel, fails, games, src, ret, phr, remOn, rem, ask] = await env.DB.batch([
+  const [k1, k2, k3, k4, k5, k6, daily, newDaily, lessonsDaily, funnel, fails, games, src, ret, phr, remOn, rem, ask, xm] = await env.DB.batch([
     q('SELECT COUNT(DISTINCT uid) n FROM events WHERE day=?', t),
     q('SELECT COUNT(DISTINCT uid) n FROM events WHERE day>=?', d7),
     q('SELECT COUNT(DISTINCT uid) n FROM events WHERE day>=?', d30),
@@ -413,7 +413,8 @@ async function gather(env) {
         SUM(CASE WHEN EXISTS(SELECT 1 FROM events e WHERE e.uid=s.uid AND e.ts>=s.ts AND e.ts<s.ts+86400000) THEN 1 ELSE 0 END) opened,
         SUM(CASE WHEN EXISTS(SELECT 1 FROM events e WHERE e.uid=s.uid AND e.ev IN ('lesson','practice','phrase') AND e.ts>=s.ts AND e.ts<s.ts+86400000) THEN 1 ELSE 0 END) studied
        FROM sent s WHERE day>=? GROUP BY type ORDER BY n DESC`, d30),
-    q("SELECT ev, COUNT(DISTINCT uid) n FROM events WHERE ev IN ('nt_ask','nt_yes','nt_no','nt_later','remind','channel') AND day>=? GROUP BY ev", d30)
+    q("SELECT ev, COUNT(DISTINCT uid) n FROM events WHERE ev IN ('nt_ask','nt_yes','nt_no','nt_later','remind','channel') AND day>=? GROUP BY ev", d30),
+    q("SELECT p, COUNT(*) n, COUNT(DISTINCT uid) u FROM events WHERE ev IN ('story','share') AND p LIKE 'xmas-%' GROUP BY p")
   ]);
   const one = r => (r.results[0] || {}).n || 0;
   const series = (rows) => { const m = Object.fromEntries(rows.results.map(r => [r.day, r.n])); return Array.from({ length: 30 }, (_, i) => { const d = dayShift(t, i - 29); return [d, m[d] || 0]; }); };
@@ -421,7 +422,7 @@ async function gather(env) {
     today: t, dau: one(k1), wau: one(k2), mau: one(k3), total: one(k4), newToday: one(k5), lessonsToday: one(k6),
     daily: series(daily), newDaily: series(newDaily), lessonsDaily: series(lessonsDaily),
     funnel: funnel.results, fails: fails.results, games: games.results, src: src.results,
-    retention: ret.results[0] || { total: 0, back: 0 }, phr: phr.results,
+    retention: ret.results[0] || { total: 0, back: 0 }, phr: phr.results, xm: xm.results,
     remOn: one(remOn), rem: rem.results, ask: Object.fromEntries(ask.results.map(r => [r.ev, r.n]))
   };
 }
@@ -458,6 +459,7 @@ function statsPage(D) {
 <div class="grid2"><div class="card"><h2>Пройдено уроков и тренировок</h2><div id="ch2"></div></div><div class="card"><h2>Игры за 30 дней</h2><div id="games"></div></div></div>
 <div class="grid2"><div class="card"><h2>Докуда доходят: уроки, пройденные впервые</h2><div class="tw" id="funnel"></div></div><div class="card"><h2>Самые трудные уроки (кончились сердца)</h2><div id="fails"></div></div></div>
 <div class="card"><h2>Фразы: пройденные уроки за 30 дней</h2><div id="phr"></div></div>
+<div class="card" id="xmc" hidden><h2>Рождественское поздравление</h2><div id="xm"></div></div>
 <div class="card"><h2>Напоминания за 30 дней</h2><p class="sub" id="remsum" style="margin:0 0 10px"></p><div class="tw" id="rem"></div>
 <p class="sub">«Открыли» и «Занимались» — в течение суток после сообщения. Считается с момента, когда появился этот блок.</p></div>
 </div>
@@ -482,6 +484,8 @@ table($('#fails'),D.fails.map(r=>({n:r.n,t:parseL(r.p).t})),['Урок','Раз'
 const GN={fall:'Буквопад',sprint:'Спринт',echo:'Эхо',memo:'Найди пары',odd:'Лишнее слово',spell:'Слово по буквам'},MN={letters:'буквы',words:'слова',w6:'6 пар',w8:'8 пар'};
 const PN={meet:'Знакомство',airport:'Аэропорт',taxi:'Такси',hotel:'Гостиница',street:'На улице',cafe:'Кафе',market:'Рынок',pharmacy:'Аптека и врач',help:'Экстренное'};
 table($('#phr'),(D.phr||[]).map(r=>{const [id,n]=String(r.p).split('-');return {n:r.n,u:r.u,t:(PN[id]||id)+(n?' · '+(n==='2'?'диалог':'фразы'):'')}}),['Ситуация','Пройдено','Людей'],r=>r.t);
+const XN=[['xmas-open','Открыли'],['xmas-read','Прочитали'],['xmas-ok','Поняли смысл с первого раза'],['xmas-done','Прошли до конца'],['xmas-send','Нажали «Отправить»'],['xmas-copy','Скопировали'],['xmas-inv','Позвали друга']];
+if((D.xm||[]).length){$('#xmc').hidden=false;table($('#xm'),XN.map(([k,t])=>{const r=D.xm.find(x=>x.p===k)||{n:0,u:0};return {n:r.n,u:r.u,t}}),['Шаг','Раз','Людей'],r=>r.t)}
 const RN={left:'Бросил урок',prog:'Прогресс',joke:'Шутка',streak:'Серия под угрозой',back:'Давно не было',new:'Новичок: первые дни',new0:'Новичок: ещё не начал',news:'Новость'},A=D.ask||{};
 $('#remsum').textContent='Включены у '+D.remOn+' · Циро предложил: '+(A.nt_ask||0)+' · согласились: '+(A.nt_yes||0)+' ('+pct(A.nt_yes||0,A.nt_ask||0)+') · отказались: '+(A.nt_no||0)+' · «не сейчас»: '+(A.nt_later||0)+' · пришли по кнопке под сообщением: '+(A.remind||0)+' · перешли в канал из приложения: '+(A.channel||0);
 (function(){const r=D.rem||[],el=$('#rem');if(!r.length){el.innerHTML='<p class="empty">Пока ничего не отправлено.</p>';return}
