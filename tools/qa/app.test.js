@@ -274,8 +274,9 @@ test('незаконченный урок: продолжается с того 
   startPractice();next();closeLesson();e(!lsGet(),'тренировка сохранилась как урок');
   return out});
 test('1500 случайных нажатий без ошибок',async()=>{__fresh({xp:300,done:{ab1a:1,ab1b:1,ab1w:1}});location.hash='learn';route();
+  /* у точек карты (SVG) нет click(), им шлём событие */
   for(let i=0;i<1500;i++){const els=[...document.querySelectorAll('button:not([disabled]),[role=button],.tile,.opt,.mi,a[href^="#"]')].filter(e=>e.offsetParent!==null&&!/Сбросить|reset/i.test(e.textContent+(e.id||'')));
-    if(!els.length){location.hash='learn';route();continue}els[(Math.random()*els.length)|0].click();if(i%200===199){const el=document.getElementById('lesson');if(el&&Math.random()<.5)closeLesson()}}
+    if(!els.length){location.hash='learn';route();continue}const x=els[(Math.random()*els.length)|0];x.click?x.click():x.dispatchEvent(new MouseEvent('click',{bubbles:true}));if(i%200===199){const el=document.getElementById('lesson');if(el&&Math.random()<.5)closeLesson()}}
   return []});
 
 /* ================= Вёрстка ================= */
